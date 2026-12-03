@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "inglorious": {
+      "command": "node",
+      "args": ["D:/school/hackathon/12 3 2026/node_modules/tsx/dist/cli.mjs", "D:/school/hackathon/12 3 2026/src/index.ts"]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+	"name": "inglorious-mcp",
+	"version": "1.0.0",
+	"private": true,
+	"type": "module",
+	"description": "MCP server for Inglorious Forge at https://inglorious.dev",
+	"engines": {
+		"node": ">=20"
+	},
+	"scripts": {
+		"start": "tsx src/index.ts",
+		"check": "tsc --noEmit",
+		"sync": "tsx scripts/sync.ts",
+		"smoke": "node scripts/smoke.mjs"
+	},
+	"dependencies": {
+		"@modelcontextprotocol/client": "^2.4.0",
+		"@modelcontextprotocol/server": "2.4.0",
+		"minisearch": "^7.2.0",
+		"zod": "^4.2.0"
+	},
+	"devDependencies": {
+		"@types/node": "^24.0.0",
+		"tsx": "^4.19.2",
+		"typescript": "^5.9.3"
+	}
+}
