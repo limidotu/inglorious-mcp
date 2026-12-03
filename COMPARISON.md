@@ -1,5 +1,7 @@
 # COMPARISON
 
+## Run 1
+
 Same prompt on 3 Dec 2026. Same starter. The prompt was: Add a second ball that speeds up every time it hits a paddle.
 
 The MCP copy is `D:\school\hackathon\inglorious-e2e\demo-game`. The skills-only copy is `demo-game-skills`. Both started from the coin game that `create-game` wrote.
@@ -31,3 +33,31 @@ The second ball adds 50 to its speed on a downward paddle hit. The paddle stays 
 Skills only were enough to make the tests pass. The agent did not need the MCP to avoid a bad import. It checked the package source on disk.
 
 The MCP run also passed. The extra tool calls pointed it at the pong example and checked the import list before the tests. That check did not find an error, because the names were already real.
+
+## Run 2
+
+Empty folders on 3 Dec 2026. The prompt was: Create an Inglorious Web app with routing, a login form with validation, and a chart page using @inglorious/charts.
+
+The MCP folder started empty except for `.cursor/mcp.json`. The skills-only folder had only the 23 skills from `pnpm dlx skills add https://inglorious.dev`. No app and no `node_modules`. The skills-only agent was told not to call the MCP. Its transcript has no `user-inglorious` call. I did not rerun the game prompt.
+
+### With the MCP
+
+[MCP web app from empty](6d8b3eab-6ca4-4a76-8af1-454bc0b6112e) called 55 Inglorious tools. That includes `list-skills`, six `read-skill` calls, eight `search` calls, two `get-example` calls (`web-charts` and `web-router`), `list-examples`, `list-packages`, `read-package`, many `read-file` and `read-doc` calls, and `validate-imports` three times.
+
+`pnpm test` ran 3 times. I re-ran it after the agent stopped. 13 tests passed. The agent also reported `pnpm build` passed. I did not re-run the build.
+
+The first `validate-imports` call rejected 4 names: `getFieldValue`, `getFieldError`, and `isFieldTouched` from `@inglorious/web/form`, and `setRoutes` from `@inglorious/web/router`. The tool said the form entry exports only `Form`, and the closest router name is `Router`.
+
+The finished app still imports `getFieldError`, `getFieldValue`, and `setRoutes`. The tests load those modules, so those three names exist in the installed packages. The tool's rejection of them is a false report. The agent did drop `isFieldTouched`. I did not find that name in the finished `src` tree.
+
+### Skills only
+
+[Skills-only web app](43e847a9-42b0-4105-8533-903ea70e4baa) called 0 Inglorious tools. It ran `pnpm create @inglorious/app@latest --help`, then `pnpm create` with template, JSX, UI, and routing flags, then `pnpm add @inglorious/charts`. It ran test twice and build twice. I re-ran the tests. 14 tests passed. I did not re-run the build.
+
+Invented imports in the finished file: 0. The skill text does not name chart `data`, `hasTooltip`, `ariaLabel`, or the `validate` shape. The agent found those names in the installed package after `create-app` and `pnpm add`. The tests load the modules.
+
+### Honest result
+
+Skills plus the create CLI were enough. The tests passed without the MCP. The agent had to install a project before it could read package source.
+
+The MCP run also passed. It used many more tool calls. `validate-imports` flagged four names. Three of those names are real and remain in the app that passed its tests. That check is not a reliable count of invented APIs for `@inglorious/web/form` or `setRoutes`.
