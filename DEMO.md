@@ -1,77 +1,61 @@
 # DEMO
 
-Two minutes. Say the lines. Run the calls. The results are from a live stdio session on 3 Dec 2026. The index is commit `fb01fb6`.
+Two minutes. Say the lines. The commands below are from a live call on 3 Dec 2026.
 
-## 0:00 Scaffold the game
+## 0:00 The CLI hangs
+
+Say: An agent that only has the CLI runs this.
 
 ```bash
-pnpm create @inglorious/game my-game --template=ijs --skills
+pnpm create @inglorious/game demo-game --template=ijs --skills
 ```
 
-Say: This command starts an IngloriousScript game and copies six skills into the project: forge, forge-best-practices, store, utils, engine, and engine-best-practices.
+The CLI still asks "Make it installable and playable offline?" Then it asks about app stores. The agent cannot answer. With `CI=1` the process exits and writes no project.
 
-## 0:20 Ask for a feature
+## 0:35 The MCP command does not prompt
 
-Tell the agent: Add a score in the corner, the way pong does.
+Call `create-command` with kind `game`, name `demo-game`, template `ijs`, `pwa` false, `mobile` false, and `skills` true.
 
-Say: Let it read the installed skills first.
+Read the command it returns:
 
-## 0:40 The skills stop short
+```bash
+pnpm create @inglorious/game demo-game --template=ijs --no-pwa --no-mobile --skills
+```
 
-Open the engine skill. It shows a sound named `paddleHit`. It does not include `src/types/score.ijs`.
+Say: Run it as written. Drop a flag and the CLI asks again.
 
-Say: The skill routes the task. The score type is not in the skill.
+## 1:05 A real example beats a guess
 
-## 0:55 Search, then open the example
+Ask: Add a second ball that speeds up every time it hits a paddle.
 
-Call `search` with query `paddle`, package `engine`, and limit 3.
+Call `search` with query `paddle` and package `engine`.
 
-The first hit is the pong example, score 13.2, path `examples/games/pong`.
+The first hit is pong, score 13.2, path `examples/games/pong`.
 
 Call `get-example` with name `pong`.
 
-Show these files:
+Show `src/types/ball.ijs` and `src/types/paddle.ijs`.
 
-- `src/types/score.ijs`
-- `src/types/text.ijs`
-- `src/game.ijs`
+Say: Copy the hit from this file. Do not invent a bounce function.
 
-Say: Copy the score from this example. Do not invent a component.
+## 1:35 The guardrail, briefly
 
-## 1:25 Validate the new paddle file
-
-The agent writes `src/types/paddle.ijs` with a root import:
+The agent writes:
 
 ```js
 import { createGame } from "@inglorious/engine"
 ```
 
-Call `validate-imports` on that file.
+Call `validate-imports`. The result is an error. `@inglorious/engine` has no root entry. The examples start with `@inglorious/engine/core/engine.js`.
 
-The result is an error. `@inglorious/engine` has no root entry. Import from a subpath such as `@inglorious/engine/core/engine.js`. The examples are `@inglorious/engine/behaviors/fps.js`, `@inglorious/engine/behaviors/game.js`, `@inglorious/engine/behaviors/input/controls.js`, `@inglorious/engine/collision/detection.js`, and `@inglorious/engine/core/engine.js`.
-
-Summary: 0 ok, 1 error.
-
-The agent replaces that line with the import pong uses:
+The agent replaces it with the import from pong:
 
 ```js
 import { findCollision } from "@inglorious/engine/collision/detection.js"
 ```
 
-Call `validate-imports` again.
+Call `validate-imports` again. `findCollision` is ok.
 
-`findCollision` from `@inglorious/engine/collision/detection.js` is ok.
+Say: The command avoids the hang. The example supplies the feature. The check stops a root import.
 
-Summary: 1 ok, 0 errors.
-
-Say: Skills tell the agent where to look. `search` and `get-example` supply the pong paddle. `validate-imports` stops the root import and keeps the real one.
-
-## What the live run did
-
-On 3 Dec 2026 the same prompt was given to two agents. See `RUN-LOG.md` and `COMPARISON.md`.
-
-The agent with the MCP called `validate-imports` once. It did not invent an import. The check returned 15 ok and 0 errors, including `collidesWith` and `bounce`.
-
-The agent with skills only also shipped real imports. Its first `pnpm test` failed on a `const` assignment, not on a missing export. The second run passed.
-
-Use the `createGame` line above when you need to show a catch. The live agents did not make that mistake on their own.
+On the empty-folder web run, that check also flagged `getFieldError` and `setRoutes`. Those names stayed in an app whose tests passed. Treat a form or router rejection as a lead, then read the installed package.
