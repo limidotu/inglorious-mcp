@@ -40,22 +40,14 @@ Say: Copy the hit from this file. Do not invent a bounce function.
 
 ## 1:35 The guardrail, briefly
 
-The agent writes:
+The agent writes a name that does not exist:
 
 ```js
-import { createGame } from "@inglorious/engine"
+import { fluxPaddle } from "@inglorious/engine/collision/detection.js"
 ```
 
-Call `validate-imports`. The result is an error. `@inglorious/engine` has no root entry. The examples start with `@inglorious/engine/core/engine.js`.
+Call `validate-imports`.
 
-The agent replaces it with the import from pong:
+The result is an error. `fluxPaddle` is an unknown export. That file exports `collidesWith`, `collisionGroupOf`, `findCollision`, and `findCollisions`.
 
-```js
-import { findCollision } from "@inglorious/engine/collision/detection.js"
-```
-
-Call `validate-imports` again. `findCollision` is ok.
-
-Say: The command avoids the hang. The example supplies the feature. The check stops a root import.
-
-On the empty-folder web run, that check also flagged `getFieldError` and `setRoutes`. Those names stayed in an app whose tests passed. Treat a form or router rejection as a lead, then read the installed package.
+Say: The command avoids the hang. The example supplies the feature. The check stops a made-up name.
