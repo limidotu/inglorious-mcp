@@ -65,3 +65,13 @@ Call `validate-imports` again.
 Summary: 1 ok, 0 errors.
 
 Say: Skills tell the agent where to look. `search` and `get-example` supply the pong paddle. `validate-imports` stops the root import and keeps the real one.
+
+## What the live run did
+
+On 3 Dec 2026 the same prompt was given to two agents. See `RUN-LOG.md` and `COMPARISON.md`.
+
+The agent with the MCP called `validate-imports` once. It did not invent an import. The check returned 15 ok and 0 errors, including `collidesWith` and `bounce`.
+
+The agent with skills only also shipped real imports. Its first `pnpm test` failed on a `const` assignment, not on a missing export. The second run passed.
+
+Use the `createGame` line above when you need to show a catch. The live agents did not make that mistake on their own.

@@ -1,23 +1,20 @@
 # Inglorious MCP
 
-Stdio MCP server for [Inglorious Forge](https://inglorious.dev/).
+Skills tell the agent where to look. This MCP lets it look, and checks its work.
 
-The server reads the agent skills at `https://inglorious.dev/.well-known/agent-skills/` and the MIT files in `IngloriousCoderz/inglorious-forge`. Call `list-skills`, then `read-skill`, before you write Forge code.
+Stdio server for [Inglorious Forge](https://inglorious.dev/).
 
-**Skills tell the agent where to look; this MCP lets it look, and checks its work.**
+## Quickstart
 
-## Install
+About 30 seconds after the install.
 
-1. Open a shell in this folder.
-2. Run `npm install`. Allow about 1 minute.
-3. Run `npm run sync` (optional, the repo ships `data/corpus.json`). It rebuilds the offline corpus from GitHub: all doc pages, skills, READMEs, 35 examples, and the export list of every package. It needs 2 GitHub API calls and about a minute. Set `GITHUB_TOKEN` if the API rate-limits you.
-4. Cursor loads `.cursor/mcp.json` after you reload MCP servers. The server name is `inglorious`.
-5. Claude Code: `claude mcp add inglorious -- npx tsx "<abs path>/src/index.ts"` (use the absolute path of this folder).
-6. Check it: `npm run check` (types) and `npm run smoke` (starts the server and calls the main tools).
+1. Run `npm install` in this folder.
+2. In Cursor, open Settings, then MCP, and refresh `inglorious`. The command is already in `.cursor/mcp.json`.
+3. Ask the agent to call `list-skills`, then `read-skill`, before it writes Forge code.
 
-Start it by hand with `npx tsx src/index.ts`. The process reads stdin. Log lines go to stderr.
+Claude Code: `claude mcp add inglorious -- node "<abs path>/node_modules/tsx/dist/cli.mjs" "<abs path>/src/index.ts"`.
 
-Set `GITHUB_TOKEN` on the MCP server only if the GitHub tree request returns HTTP 403. File reads do not use the token.
+Check it with `npm run check` and `npm run smoke`. Start it by hand with `node node_modules/tsx/dist/cli.mjs src/index.ts`. The process reads stdin. Log lines go to stderr.
 
 ## Tools
 
@@ -39,6 +36,15 @@ Set `GITHUB_TOKEN` on the MCP server only if the GitHub tree request returns HTT
 `scaffold` returns the browser demo. `create-app` and `create-game` write a different project. Flags are in the `create-app` and `create-game` skills.
 
 A bare site name such as `web` returns that site index. A package with no doc site, such as `utils`, returns its README.
+
+## Limits
+
+`search` and `validate-imports` read `data/corpus.json`. That snapshot is as fresh as the last `npm run sync`. Run `npm run sync` when Forge publishes a new export or a new doc. The refresh needs two GitHub API calls and about one minute. Set `GITHUB_TOKEN` if GitHub returns HTTP 403.
+
+1. `/ui/` and `/engine/` are Storybook apps. The server returns source files. It does not build Storybook ids.
+2. `scaffold` is the StackBlitz demo. It is not the output of `create-app` or `create-game`.
+3. Without `data/corpus.json`, the first `search` downloads the doc set live. That takes about one minute.
+4. `validate-imports` checks names, not function signatures. An entry it cannot parse is unverifiable, not an error.
 
 ## Why an MCP and not just Agent Skills
 
@@ -72,10 +78,3 @@ Browser starters are `stackblitz/app`, `stackblitz/app-ts`, `stackblitz/game`, a
 `read-doc` and `read-file` accept only paths that are in the git tree. A path that contains `..` is rejected.
 
 A check on 3 Dec 2026 read 23 skills, 28 packages, and mapped `https://inglorious.dev/web/guide/getting-started.html` to `docs/web/docs/guide/getting-started.md`.
-
-## Limits
-
-1. `/ui/` and `/engine/` are Storybook apps. The server returns source files. It does not build Storybook ids.
-2. `scaffold` is the StackBlitz demo. It is not the `create-app` output.
-3. `search` reads the snapshot in `data/corpus.json`. It is as old as the last `npm run sync`. Without that file, the first `search` downloads the doc set live (about 1 minute).
-4. `validate-imports` reads exports with regexes from each package entry source. Entries it cannot parse fully (for example re-exports from outside the repo) are reported as unverifiable, not as errors. It checks names, not signatures.
