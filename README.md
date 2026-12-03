@@ -61,6 +61,18 @@ The MCP serves the same skills (`list-skills`, `read-skill`), then adds search, 
 
 Resources use `inglorious://skill/{name}` and `inglorious://doc/{path}`. In a doc URI, `~` stands for `/`.
 
+## Sources
+
+Skills come from `https://inglorious.dev/.well-known/agent-skills/`. If that index is down, the server reads `docs/forge/.well-known/agent-skills/` on GitHub.
+
+Doc pages for web, store, charts, motion, ssx, and create-app live in `docs/<site>/docs/`. The public URL is `https://inglorious.dev` plus the VitePress `base` from that site's config, then the page and `.html`. Engine stories live under `docs/engine/`. UI stories live under `packages/ui/`. The homepage file is `docs/forge/index.html`.
+
+Browser starters are `stackblitz/app`, `stackblitz/app-ts`, `stackblitz/game`, and `stackblitz/game-ts`. The create commands in the skills are `pnpm create @inglorious/app` and `pnpm create @inglorious/game`.
+
+`read-doc` and `read-file` accept only paths that are in the git tree. A path that contains `..` is rejected.
+
+A check on 3 Dec 2026 read 23 skills, 28 packages, and mapped `https://inglorious.dev/web/guide/getting-started.html` to `docs/web/docs/guide/getting-started.md`.
+
 ## Limits
 
 1. `/ui/` and `/engine/` are Storybook apps. The server returns source files. It does not build Storybook ids.
