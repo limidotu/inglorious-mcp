@@ -6,10 +6,11 @@ import { listDocResources, listDocsText, listPackagesText, listSkillResources, l
 import { getTree } from "./net.js"
 import { searchCorpus } from "./corpus.js"
 import { getExampleText, listExamplesText } from "./examples.js"
+import { createCommandText } from "./command.js"
 import { validateImportsText } from "./validate.js"
 
 const READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }
-const INSTRUCTIONS = "Inglorious Forge lives at https://inglorious.dev. Skills tell the agent where to look; this MCP lets it look, and checks its work. State is plain entities. Types are plain objects of event handlers and a render. Call list-skills, then read-skill, before you write code. search is an instant offline index of every doc page, skill, README and example. get-example returns a full working project to copy from (list-examples finds one). After you write any @inglorious code, call validate-imports to catch invented packages, subpaths and exports. read-doc and read-file return MIT source from github.com/IngloriousCoderz/inglorious-forge. Agent skills come from https://inglorious.dev/.well-known/agent-skills/. scaffold returns the StackBlitz demo. Flags are in the create-app and create-game skills."
+const INSTRUCTIONS = "Inglorious Forge lives at https://inglorious.dev. Skills tell the agent where to look; this MCP lets it look, and checks its work. State is plain entities. Types are plain objects of event handlers and a render. Call list-skills, then read-skill, before you write code. search is an instant offline index of every doc page, skill, README and example. get-example returns a full working project to copy from (list-examples finds one). After you write any @inglorious code, call validate-imports to catch invented packages, subpaths and exports. read-doc and read-file return MIT source from github.com/IngloriousCoderz/inglorious-forge. Agent skills come from https://inglorious.dev/.well-known/agent-skills/. scaffold returns the StackBlitz demo. create-command returns the exact non-interactive create command (omitting flags makes the CLI prompt and hang). Flags are in the create-app and create-game skills."
 
 function one(value: string | string[] | undefined, label: string): string {
 	if (typeof value === "string" && value.length > 0) return value
@@ -127,6 +128,35 @@ function createServer(): McpServer {
 		inputSchema: z.object({ template: z.enum(["app", "app-ts", "game", "game-ts"]).describe("Starter id") }),
 		annotations: READ,
 	}, async ({ template }) => guard(() => scaffoldText(template)))
+
+	server.registerTool("create-command", {
+		title: "Build a non-interactive create command",
+		description: "Return the exact `pnpm create @inglorious/app|game` command with EVERY prompt answered by a flag (each boolean is --x or --no-x), one line per flag, and a warning. Run it as written: omitting flags makes the CLI prompt and hang coding agents. Flags come from the create-app options doc and the create-app / create-game skills.",
+		inputSchema: z.object({
+			kind: z.enum(["app", "game"]),
+			name: z.string().describe("Project folder name, for example my-app"),
+			template: z.string().optional().describe("app: minimal|js|ts|ssx-js|ssx-ts (default ts). game: ijs|its|js|ts|minimal (default ijs)"),
+			syntax: z.enum(["lit-html", "jsx", "vue"]).optional().describe("App only. Default lit-html"),
+			ui: z.boolean().optional().describe("App js/ts only. Default true"),
+			theme: z.enum(["inglorious", "material-ui", "material-3", "bootstrap", "ios-18", "ios-26"]).optional().describe("App with UI. Default inglorious"),
+			mobile: z.boolean().optional().describe("Capacitor. Default false"),
+			routing: z.boolean().optional().describe("App only. Default true"),
+			transitions: z.boolean().optional().describe("App only, needs routing and UI. Default true"),
+			icons: z.array(z.enum(["material", "fontawesome", "lucide"])).optional().describe("App with UI. Default material"),
+			i18n: z.boolean().optional(),
+			languages: z.array(z.string()).optional().describe("For example [\"en\",\"it\"]; the first is the default"),
+			analytics: z.boolean().optional(),
+			auth: z.boolean().optional(),
+			authMethods: z.array(z.enum(["password", "code"])).optional(),
+			push: z.boolean().optional().describe("App only. Turns PWA on"),
+			pwa: z.boolean().optional().describe("Default false"),
+			ci: z.boolean().optional().describe("App only, needs mobile. Default false"),
+			skills: z.boolean().optional().describe("Default true; not for minimal"),
+			appId: z.string().optional().describe("Reverse-domain id such as com.example.myapp; used with mobile"),
+			appName: z.string().optional().describe("Display name, for example \"My App\""),
+		}),
+		annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+	}, async (input) => guard(async () => createCommandText(input)))
 
 	server.registerResource("skill", new ResourceTemplate("inglorious://skill/{name}", {
 		list: async () => ({ resources: await listSkillResources() }),

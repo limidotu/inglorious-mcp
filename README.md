@@ -32,6 +32,7 @@ Check it with `npm run check` and `npm run smoke`. Start it by hand with `node n
 | `read-package` | One manifest summary and its README |
 | `read-file` | One text file in the monorepo |
 | `scaffold` | The StackBlitz starter for `app`, `app-ts`, `game`, or `game-ts` |
+| `create-command` | The exact non-interactive `pnpm create @inglorious/app` or `game` command: every prompt answered by a flag (`--x` or `--no-x`), one line per flag, and a warning that missing flags make the CLI prompt and hang agents |
 
 `scaffold` returns the browser demo. `create-app` and `create-game` write a different project. Flags are in the `create-app` and `create-game` skills.
 
