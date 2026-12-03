@@ -61,3 +61,9 @@ Invented imports in the finished file: 0. The skill text does not name chart `da
 Skills plus the create CLI were enough. The tests passed without the MCP. The agent had to install a project before it could read package source.
 
 The MCP run also passed. It used many more tool calls. `validate-imports` flagged four names. Three of those names are real and remain in the app that passed its tests. That check is not a reliable count of invented APIs for `@inglorious/web/form` or `setRoutes`.
+
+### After the export-parser fix
+
+Sonnet re-synced the corpus so destructuring exports and `.d.ts` names are included. I sent every `@inglorious` import from `run2-mcp/src` to a fresh `validate-imports` call.
+
+`getFieldError`, `getFieldValue`, and `setRoutes` now pass. The summary is 0 errors and 0 unverifiable. The earlier rejections of those names were false. `isFieldTouched` is still absent from the finished source, so this re-check does not cover it.
