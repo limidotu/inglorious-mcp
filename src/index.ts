@@ -10,7 +10,7 @@ import { createCommandText } from "./command.js"
 import { validateImportsText } from "./validate.js"
 
 const READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }
-const INSTRUCTIONS = "Inglorious Forge lives at https://inglorious.dev. Skills tell the agent where to look; this MCP lets it look, and checks its work. State is plain entities. Types are plain objects of event handlers and a render. Call list-skills, then read-skill, before you write code. search is an instant offline index of every doc page, skill, README and example. get-example returns a full working project to copy from (list-examples finds one). After you write any @inglorious code, call validate-imports to catch invented packages, subpaths and exports. read-doc and read-file return MIT source from github.com/IngloriousCoderz/inglorious-forge. Agent skills come from https://inglorious.dev/.well-known/agent-skills/. scaffold returns the StackBlitz demo. create-command returns the exact non-interactive create command (omitting flags makes the CLI prompt and hang). Flags are in the create-app and create-game skills."
+const INSTRUCTIONS = "Inglorious Forge lives at https://inglorious.dev. Skills tell the agent where to look; this MCP lets it look, and checks its work. State is plain entities. Types are plain objects of event handlers and a render. Recommended workflow (keep MCP calls few): (1) read-skill forge; it names which skills to read, so read only those. (2) Starting a project: call create-command, and never run the create CLI without the full flags because it prompts and hangs. (3) Building a feature: search once, then get-example on the top matching example and copy its patterns. (4) Use read-doc or read-file only for a specific known gap. (5) Call validate-imports once, on the final file, to catch invented packages, subpaths and exports. search is an instant offline index of every doc page, skill, README and example. read-doc and read-file return MIT source from github.com/IngloriousCoderz/inglorious-forge. Agent skills come from https://inglorious.dev/.well-known/agent-skills/. scaffold returns the StackBlitz demo. create-command returns the exact non-interactive create command (omitting flags makes the CLI prompt and hang). Flags are in the create-app and create-game skills."
 
 function one(value: string | string[] | undefined, label: string): string {
 	if (typeof value === "string" && value.length > 0) return value
@@ -33,13 +33,13 @@ function createServer(): McpServer {
 
 	server.registerTool("list-skills", {
 		title: "List Forge skills",
-		description: "List the agent skills published at https://inglorious.dev/.well-known/agent-skills/. Call this before you write Inglorious code.",
+		description: "List the agent skills published at https://inglorious.dev/.well-known/agent-skills/. Usually unnecessary: read-skill forge routes you to the skills you need.",
 		annotations: READ,
 	}, async () => guard(() => listSkillsText()))
 
 	server.registerTool("read-skill", {
 		title: "Read a Forge skill",
-		description: "Read one published skill, such as forge, web, store, ui, create-app, or engine. Use the name from list-skills.",
+		description: "Read one published skill, such as forge, web, store, ui, create-app, or engine. Start with forge; then read only the skills it routes you to.",
 		inputSchema: z.object({ name: z.string().describe("Skill name, for example web or create-app") }),
 		annotations: READ,
 	}, async ({ name }) => guard(() => readSkillText(name)))
@@ -63,7 +63,7 @@ function createServer(): McpServer {
 
 	server.registerTool("search", {
 		title: "Search Forge docs, skills and examples",
-		description: "Search skill text, doc pages, package READMEs and examples. Uses an offline index (instant, with snippets, path and url). If data/corpus.json is missing it falls back to a live download that can take about a minute. Run npm run sync to build the index.",
+		description: "Search skill text, doc pages, package READMEs and examples. Uses an offline index (instant, with snippets, path and url). If data/corpus.json is missing it falls back to a live download that can take about a minute. Run npm run sync to build the index. If an example matches, open it with get-example before any read-file.",
 		inputSchema: z.object({
 			query: z.string().min(2).describe("Words or a symbol, such as createStore or withMotion"),
 			scope: z.enum(["all", "skills", "docs", "examples"]).optional().describe("all (default), skills, docs, or examples"),
@@ -87,14 +87,14 @@ function createServer(): McpServer {
 
 	server.registerTool("get-example", {
 		title: "Get one example project",
-		description: "Return a full working example: README, file tree and file contents (capped near 40 KB). Names come from list-examples, such as pong, web-router, or react-todomvc.",
+		description: "Preferred way to see working code: returns the whole example in one call. Contents: README, file tree and file contents (capped near 40 KB). Names come from list-examples, such as pong, web-router, or react-todomvc.",
 		inputSchema: z.object({ name: z.string().describe("Example name, for example pong or games/pong") }),
 		annotations: READ,
 	}, async ({ name }) => guard(async () => getExampleText(name)))
 
 	server.registerTool("validate-imports", {
 		title: "Validate @inglorious imports",
-		description: "Call this after writing any @inglorious code. Checks every import or require of @inglorious/<pkg>[/<subpath>] against the real package exports. Reports unknown packages, unknown subpaths (with the valid ones), and unknown named exports (with closest names and the subpath that exports them). Catches hallucinated APIs.",
+		description: "Call once on the file you'll keep, not on every draft. Checks every import or require of @inglorious/<pkg>[/<subpath>] against the real package exports. Reports unknown packages, unknown subpaths (with the valid ones), and unknown named exports (with closest names and the subpath that exports them). Catches hallucinated APIs.",
 		inputSchema: z.object({
 			code: z.string().describe("Source code to check"),
 			filename: z.string().optional().describe("Optional file name, only used in the report"),
@@ -117,7 +117,7 @@ function createServer(): McpServer {
 
 	server.registerTool("read-file", {
 		title: "Read a Forge repo file",
-		description: "Read one text file from IngloriousCoderz/inglorious-forge by its repo path. Example: packages/store/src/index.js or examples/apps/web-todomvc/README.md.",
+		description: "For one known path only; not a substitute for get-example or read-doc. Reads one text file from IngloriousCoderz/inglorious-forge by its repo path. Example: packages/store/src/index.js or examples/apps/web-todomvc/README.md.",
 		inputSchema: z.object({ path: z.string().describe("Path inside the repo, with no leading slash") }),
 		annotations: READ,
 	}, async ({ path }) => guard(() => readFileText(path)))
