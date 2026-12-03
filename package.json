@@ -11,7 +11,8 @@
 		"start": "tsx src/index.ts",
 		"check": "tsc --noEmit",
 		"sync": "tsx scripts/sync.ts",
-		"smoke": "node scripts/smoke.mjs"
+		"smoke": "node scripts/smoke.mjs",
+		"selftest": "node --import tsx scripts/selftest.mjs"
 	},
 	"dependencies": {
 		"@modelcontextprotocol/client": "^2.4.0",

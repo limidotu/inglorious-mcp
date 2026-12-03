@@ -13,6 +13,8 @@ export interface CorpusPackage {
 	version: string
 	description: string
 	exports: Record<string, string[]>
+	typeExports?: Record<string, string[]>
+	assets?: string[]
 	unknown: boolean
 	unknownSubpaths: string[]
 	wildcards?: string[]

@@ -86,6 +86,8 @@ export function validateImportsText(code: string, filename?: string): string {
 			out.push(`❌ ${ref.spec} (${where}): ${pkg.npm} is a CLI (run \`pnpm create ${pkg.npm}\`), not an importable module`.replace(`pnpm create ${pkg.npm}`, `pnpm create @inglorious/${pkg.name.replace(/^create-/, "")}`))
 			continue
 		}
+		const assetHit = (pkg.assets ?? []).some((a) => a === sub || (a.includes("*") && new RegExp("^" + a.split("*").map((x) => x.replace(/[.+?^${}()|[]\]/g, "\$&")).join(".+") + "$").test(sub)))
+		if (assetHit) { ok += 1; out.push(`✅ ${label(pkg, sub)} (${where}): asset subpath (css/json/image) resolves`); continue }
 		const subKey = Object.keys(pkg.exports).find((k) => k === sub || k.replace(/\.js$/, "") === sub)
 		const patterns = (pkg.wildcards ?? []).map((w) => `${pkg.npm}${w.replace(/^\./, "").replace(/\*(\.js)?$/, "<path under src>$1")}`)
 		if (!subKey) {
@@ -112,10 +114,11 @@ export function validateImportsText(code: string, filename?: string): string {
 			continue
 		}
 		const have = pkg.exports[subKey] ?? []
+		const haveTypes = pkg.typeExports?.[subKey] ?? []
 		const spec = label(pkg, subKey)
 		const partial = pkg.unknownSubpaths.includes(subKey)
 		const named = ref.names.filter((n) => n !== "default")
-		if (ref.names.includes("default") && !have.includes("default") && have.length > 0 && !partial) {
+		if (ref.names.includes("default") && !have.includes("default") && have.length > 0 && !partial && !haveTypes.includes("default")) {
 			bad += 1
 			out.push(`❌ ${spec} (${where}): no default export. Use named imports: ${have.slice(0, 12).join(", ")}`)
 			continue
@@ -127,7 +130,8 @@ export function validateImportsText(code: string, filename?: string): string {
 		}
 		for (const n of named) {
 			if (have.includes(n)) { ok += 1; out.push(`✅ ${n} from ${spec} (${where})`); continue }
-			if (partial) { warn += 1; out.push(`⚠️ ${n} from ${spec} (${where}): unverifiable, export data for this entry is incomplete.`); continue }
+			if (haveTypes.includes(n)) { ok += 1; out.push(`✅ ${n} from ${spec} (${where}) (type)`); continue }
+			if (partial) { warn += 1; out.push(`⚠️ ${n} from ${spec} (${where}): not found in parsed exports (may exist); export data for this entry is incomplete.`); continue }
 			bad += 1
 			const near = closest(n, have)
 			const elsewhere = Object.entries(pkg.exports).filter(([k, v]) => k !== subKey && v.includes(n)).map(([k]) => label(pkg, k))
