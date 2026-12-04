@@ -60,3 +60,4 @@ Examples (0). The agent opened no example with `read-file`.
 Other (2). The agent was finding the web test export and the container widths.
 `packages/web/package.json`
 `packages/ui/src/layout/container/style.css`
+- [Sonnet] get-api added: new tool returning, per @inglorious import specifier (1-8 per call), the runtime/type export list, the public .d.ts with local imports inlined (depth<=3), or JS signature+JSDoc fallback, plus best doc page and 2 example names; optional `names` filters declarations and keeps referenced types. Capped 12 KB/spec, 40 KB total. sync.ts now stores per-subpath `api` in corpus.json (4.9 MB). read-file description and INSTRUCTIONS point to get-api.

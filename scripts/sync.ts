@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 type DocKind = "doc" | "skill" | "readme" | "example";
 interface CorpusDoc { id: string; kind: DocKind; package: string; title: string; description: string; path: string; url: string; content: string }
 interface Example { name: string; category: string; path: string; url: string; readme: string; packages: string[]; files: { path: string; content: string }[] }
-interface PackageInfo { exports: Record<string, string[]>; assets: string[]; typeExports: Record<string, string[]>; unknown: boolean; unknownSubpaths: string[]; wildcards: string[]; noRootEntry: boolean; cli: boolean; name: string; npm: string; version: string; description: string; peerDependencies: Record<string, string>; dependencies: Record<string, string>; readme: string; docsUrl: string | null; skill: string | null }
+interface ApiEntry { dts?: string; js?: string }
+interface PackageInfo { api: Record<string, ApiEntry>; exports: Record<string, string[]>; assets: string[]; typeExports: Record<string, string[]>; unknown: boolean; unknownSubpaths: string[]; wildcards: string[]; noRootEntry: boolean; cli: boolean; name: string; npm: string; version: string; description: string; peerDependencies: Record<string, string>; dependencies: Record<string, string>; readme: string; docsUrl: string | null; skill: string | null }
 interface SkillIndexEntry { name: string; description: string }
 
 const REPO = "IngloriousCoderz/inglorious-forge";
@@ -261,7 +262,61 @@ function pickTypes(v: unknown): string | null {
 }
 const SRC_FILE = /\.(m?js|ts|ijs)$/;
 const isTestPath = (p: string) => /\.d\.ts$/.test(p) || /\.(test|spec)\./.test(p) || /(^|\/)(__tests__|__mocks__|tests?)\//.test(p);
-type PkgExports = { exports: Record<string, string[]>; assets: string[]; typeExports: Record<string, string[]>; unknown: boolean; unknownSubpaths: string[]; wildcards: string[]; noRootEntry: boolean };
+
+// ---- API text (get-api): inlined .d.ts and JS signature fallback ----
+const API_DTS_MAX = 30_000, API_JS_MAX = 6_000;
+const rawCache = new Map<string, Promise<string>>();
+const rawC = (p: string) => { let r = rawCache.get(p); if (!r) { r = raw(p); rawCache.set(p, r); } return r; };
+const REL_FROM = /^[ \t]*(?:import|export)\s+(?:type\s+)?(?:[\w$*{}\s,]*?\s+from\s+)?["'](\.{1,2}\/[^"']+)["'];?[ \t]*$/gm;
+// Inlines local ./x .d.ts imports and re-exports (depth <= 3, deduped).
+async function inlineDts(file: string, paths: Set<string>, depth: number, seen: Set<string>): Promise<string | null> {
+  const real = candidates(file).find((c) => paths.has(c) && /\.d\.ts$/.test(c));
+  if (!real || seen.has(real)) return null;
+  seen.add(real);
+  const text = (await rawC(real)).replace(/^\/\/# sourceMappingURL=.*$/gm, "").trim();
+  const extra: string[] = [];
+  const targets: string[] = [];
+  const body = text.replace(REL_FROM, (_m, rel: string) => { targets.push(rel); return ""; });
+  if (depth < 3) for (const rel of targets) { const t = await inlineDts(joinPath(real, rel), paths, depth + 1, seen); if (t) extra.push("// ---- " + joinPath(real, rel).replace(/^packages\/[^/]+\//, "") + "\n" + t); }
+  return [body.replace(/\n{3,}/g, "\n\n").trim(), ...extra].filter(Boolean).join("\n\n");
+}
+// Exported function/const/class signatures with their JSDoc, from an entry source (follows relative re-exports 2 levels).
+async function jsSignatures(file: string, paths: Set<string>, depth: number, seen: Set<string>): Promise<string[]> {
+  const real = candidates(file).find((c) => paths.has(c) && SRC_FILE.test(c) && !/\.d\.ts$/.test(c));
+  if (!real || seen.has(real) || depth > 2) return [];
+  seen.add(real);
+  const text = await rawC(real);
+  const out: string[] = [];
+  for (const m of text.matchAll(/^export\s+(?:async\s+)?(function\*?|const|let|class)\s+([\w$]+)/gm)) {
+    const before = text.slice(0, m.index).trimEnd();
+    let doc = "";
+    if (before.endsWith("*/")) { const st = before.lastIndexOf("/**"); if (st >= 0) doc = before.slice(st).replace(/\n\s*\*/g, "\n *").slice(0, 700); }
+    let sig: string;
+    const at = m.index! + m[0].length;
+    if (m[1]!.startsWith("function")) {
+      const po = text.indexOf("(", at);
+      const pc = po < 0 ? -1 : matchClose(text, po);
+      sig = pc < 0 ? m[0] : m[0] + text.slice(po, pc + 1).replace(/\s+/g, " ");
+    } else if (m[1] === "class") sig = m[0];
+    else {
+      const line = text.slice(m.index, m.index! + 400);
+      const arrow = line.match(/^[^\n]*?=>/);
+      sig = (arrow?.[0] ?? line.split("\n")[0]!).replace(/\s+/g, " ").slice(0, 160);
+    }
+    out.push((doc ? doc + "\n" : "") + sig);
+  }
+  if (depth < 2) for (const m of text.matchAll(/^export\s+(?:\*|\{[^}]*\})\s*from\s*["'](\.{1,2}\/[^"']+)["']/gm)) out.push(...await jsSignatures(joinPath(real, m[1]!), paths, depth + 1, seen));
+  return out;
+}
+async function apiEntry(dtsFile: string | null, jsFile: string | null, paths: Set<string>): Promise<ApiEntry | null> {
+  const e: ApiEntry = {};
+  try {
+    if (dtsFile) { const d = await inlineDts(dtsFile, paths, 0, new Set()); if (d) e.dts = d.slice(0, API_DTS_MAX); }
+    if (!e.dts && jsFile) { const sigs = await jsSignatures(jsFile, paths, 0, new Set()); if (sigs.length) e.js = sigs.join("\n\n").slice(0, API_JS_MAX); }
+  } catch {}
+  return e.dts || e.js ? e : null;
+}
+type PkgExports = { api: Record<string, ApiEntry>;  exports: Record<string, string[]>; assets: string[]; typeExports: Record<string, string[]>; unknown: boolean; unknownSubpaths: string[]; wildcards: string[]; noRootEntry: boolean };
 async function packageExports(name: string, pj: { exports?: unknown; main?: string; module?: string }, allPaths: string[]): Promise<PkgExports> {
   const paths = new Set(allPaths);
   const base = `packages/${name}`;
@@ -278,6 +333,7 @@ async function packageExports(name: string, pj: { exports?: unknown; main?: stri
   const wildcards: string[] = [];
   let noRootEntry = false;
   const cache = new Map<string, ExportScan>();
+  const api: Record<string, ApiEntry> = {};
   const parseCached = async (file: string) => { let r = cache.get(file); if (!r) { r = await parseExports(file, paths, 0, new Set()); cache.set(file, r); } return r; };
   for (const [sub, target] of Object.entries(map)) {
     if (sub === "./package.json") continue;
@@ -300,8 +356,12 @@ async function packageExports(name: string, pj: { exports?: unknown; main?: stri
         const concrete = kPre + star + kSuf;
         const forms = [concrete];
         if (kSuf === "") forms.push(concrete.replace(/\.(m?js|ts|ijs)$/, ""));
+        const wTypes = pickTypes(target);
+        const wDts = wTypes && wTypes.includes("*") ? `${base}/${wTypes.replace(/^\.\//, "").replace("*", star)}` : null;
+        const wEntry = await apiEntry(wDts, p, paths);
         for (const f of forms) {
           if (f === "." || out[f]) continue;
+          if (wEntry) api[f] = wEntry;
           out[f] = names;
           typeOut[f] = [...res.types].filter((t) => !res.names.has(t)).sort();
           if (!res.ok) unknownSubpaths.push(f);
@@ -323,6 +383,14 @@ async function packageExports(name: string, pj: { exports?: unknown; main?: stri
       if (tr.startsWith("dist/")) dtsTries.push(`${base}/src/${tr.slice(5)}`);
       for (const t of dtsTries) { const r = await parseExports(t, paths, 0, new Set()); if (r.found) { dts = r; break; } }
     }
+    {
+      let jsReal: string | null = null;
+      for (const t of tries) { const r = candidates(t).find((c) => paths.has(c) && SRC_FILE.test(c)); if (r) { jsReal = r; break; } }
+      let dtsReal: string | null = null;
+      if (typesEntry) { const tr = typesEntry.replace(/^\.\//, ""); dtsReal = [`${base}/${tr}`, ...(tr.startsWith("dist/") ? [`${base}/src/${tr.slice(5)}`] : [])].find((t) => paths.has(t)) ?? null; }
+      const ae = await apiEntry(dtsReal, jsReal, paths);
+      if (ae) api[sub] = ae;
+    }
     const names = new Set([...(js?.names ?? []), ...(dts?.names ?? [])]);
     const types = new Set([...(js?.types ?? []), ...(dts?.types ?? [])]);
     const complete = js ? js.ok : !!dts?.ok;
@@ -330,7 +398,7 @@ async function packageExports(name: string, pj: { exports?: unknown; main?: stri
     out[sub] = [...names].sort();
     typeOut[sub] = [...types].filter((t) => !names.has(t)).sort();
   }
-  return { exports: out, assets, typeExports: typeOut, unknown: unknownSubpaths.length > 0, unknownSubpaths, wildcards, noRootEntry };
+  return { api, exports: out, assets, typeExports: typeOut, unknown: unknownSubpaths.length > 0, unknownSubpaths, wildcards, noRootEntry };
 }
 
 async function main() {
@@ -368,8 +436,8 @@ async function main() {
     const pj = JSON.parse(await raw(`packages/${name}/package.json`));
     const readme = paths.includes(`packages/${name}/README.md`) ? await raw(`packages/${name}/README.md`) : "";
     const docsUrl = [...DOC_SITES, "engine", "ui"].includes(name) ? `${SITE}/${name}/` : null;
-    const { exports: exp, assets, typeExports, unknown, unknownSubpaths, wildcards, noRootEntry } = await packageExports(name, pj, paths);
-    packages.push({ exports: exp, assets, typeExports, unknown, unknownSubpaths, wildcards, noRootEntry, cli: Object.keys(exp).length === 0 && (!!pj.bin || !(pj.exports || pj.main || pj.module)), name, npm: pj.name, version: pj.version, description: pj.description ?? firstParagraph(readme), peerDependencies: pj.peerDependencies ?? {}, dependencies: pj.dependencies ?? {}, readme, docsUrl, skill: skills.find((s) => s.name === name)?.name ?? null });
+    const { api, exports: exp, assets, typeExports, unknown, unknownSubpaths, wildcards, noRootEntry } = await packageExports(name, pj, paths);
+    packages.push({ api, exports: exp, assets, typeExports, unknown, unknownSubpaths, wildcards, noRootEntry, cli: Object.keys(exp).length === 0 && (!!pj.bin || !(pj.exports || pj.main || pj.module)), name, npm: pj.name, version: pj.version, description: pj.description ?? firstParagraph(readme), peerDependencies: pj.peerDependencies ?? {}, dependencies: pj.dependencies ?? {}, readme, docsUrl, skill: skills.find((s) => s.name === name)?.name ?? null });
     if (readme) docs.push({ id: `packages/${name}/README.md`, kind: "readme", package: name, title: `${pj.name} README`, description: pj.description ?? "", path: `packages/${name}/README.md`, url: blob(`packages/${name}/README.md`), content: readme });
   });
 

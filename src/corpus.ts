@@ -7,7 +7,9 @@ export type CorpusScope = "all" | "skills" | "docs" | "examples"
 
 export interface CorpusDoc { id: string, kind: DocKind, package: string, title: string, description: string, path: string, url: string, content: string }
 export interface CorpusExample { name: string, category: string, path: string, url: string, readme: string, packages: string[], files: { path: string, content: string }[] }
+export interface CorpusApi { dts?: string, js?: string }
 export interface CorpusPackage {
+	api?: Record<string, CorpusApi>
 	name: string
 	npm: string
 	version: string
@@ -123,6 +125,15 @@ export function searchCorpus(query: string, scope: CorpusScope, limit: number, p
 		return [`${i + 1}. [${d.kind}] ${d.title} (${d.package}) score ${h.score.toFixed(1)}`, `   path: ${d.path}`, `   url: ${d.url}`, `   ${snippet(d.content, h.queryTerms)}`].join("\n")
 	})
 	return `${head}\n${hits.length} hit(s) for "${query}". Use read-doc, read-skill, or get-example to open one.\n\n${lines.join("\n\n")}`
+}
+
+// Best matching doc/readme page for a query, restricted to one package.
+export function bestDoc(query: string, pkg: string): CorpusDoc | undefined {
+	const c = loadCorpus()
+	if (!c) return undefined
+	const mini = getIndex(c)
+	const hit = mini.search(query, { filter: (r) => ["doc", "readme"].includes(String(r.kind)) && byId.get(String(r.id))?.package.toLowerCase() === pkg.toLowerCase() })[0]
+	return hit ? byId.get(String(hit.id)) : undefined
 }
 
 export function findPackage(c: Corpus, ref: string): CorpusPackage | undefined {

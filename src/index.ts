@@ -8,9 +8,10 @@ import { searchCorpus } from "./corpus.js"
 import { getExampleText, listExamplesText } from "./examples.js"
 import { createCommandText } from "./command.js"
 import { validateImportsText } from "./validate.js"
+import { getApiText } from "./api.js"
 
 const READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }
-const INSTRUCTIONS = "Inglorious Forge lives at https://inglorious.dev. Skills tell the agent where to look; this MCP lets it look, and checks its work. State is plain entities. Types are plain objects of event handlers and a render. Recommended workflow (keep MCP calls few): (1) read-skill forge; it names which skills to read, so read only those. (2) Starting a project: call create-command, and never run the create CLI without the full flags because it prompts and hangs. (3) Building a feature: search once, then get-example on the top matching example and copy its patterns. (4) Use read-doc or read-file only for a specific known gap. (5) Call validate-imports once, on the final file, to catch invented packages, subpaths and exports. search is an instant offline index of every doc page, skill, README and example. read-doc and read-file return MIT source from github.com/IngloriousCoderz/inglorious-forge. Agent skills come from https://inglorious.dev/.well-known/agent-skills/. scaffold returns the StackBlitz demo. create-command returns the exact non-interactive create command (omitting flags makes the CLI prompt and hang). Flags are in the create-app and create-game skills."
+const INSTRUCTIONS = "Inglorious Forge lives at https://inglorious.dev. Skills tell the agent where to look; this MCP lets it look, and checks its work. State is plain entities. Types are plain objects of event handlers and a render. Recommended workflow (keep MCP calls few): (1) read-skill forge; it names which skills to read, so read only those. (2) Starting a project: call create-command, and never run the create CLI without the full flags because it prompts and hangs. (3) Building a feature: search once, then get-example on the top matching example and copy its patterns. (3b) For exact signatures, call get-api with all the imports you need in ONE call. (4) Use read-doc only for a specific known gap; avoid read-file on package source or .d.ts files. (5) Call validate-imports once, on the final file, to catch invented packages, subpaths and exports. search is an instant offline index of every doc page, skill, README and example. read-doc and read-file return MIT source from github.com/IngloriousCoderz/inglorious-forge. Agent skills come from https://inglorious.dev/.well-known/agent-skills/. scaffold returns the StackBlitz demo. create-command returns the exact non-interactive create command (omitting flags makes the CLI prompt and hang). Flags are in the create-app and create-game skills."
 
 function one(value: string | string[] | undefined, label: string): string {
 	if (typeof value === "string" && value.length > 0) return value
@@ -92,6 +93,16 @@ function createServer(): McpServer {
 		annotations: READ,
 	}, async ({ name }) => guard(async () => getExampleText(name)))
 
+	server.registerTool("get-api", {
+		title: "Get the API of @inglorious imports",
+		description: "Exact API of an @inglorious/* import (exports, type signatures, props, event payloads) in one call. Use this instead of read-file on package source or .d.ts files.",
+		inputSchema: z.object({
+			specs: z.array(z.string()).min(1).max(8).describe("Import specifiers, for example @inglorious/web/form, @inglorious/ui/controls/input, @inglorious/store"),
+			names: z.array(z.string()).optional().describe("Optional export or type names to focus on; returns only those declarations and the types they use"),
+		}),
+		annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+	}, async ({ specs, names }) => guard(async () => getApiText(specs, names ?? [])))
+
 	server.registerTool("validate-imports", {
 		title: "Validate @inglorious imports",
 		description: "Call once on the file you'll keep, not on every draft. Checks every import or require of @inglorious/<pkg>[/<subpath>] against the real package exports. Reports unknown packages, unknown subpaths (with the valid ones), and unknown named exports (with closest names and the subpath that exports them). Catches hallucinated APIs.",
@@ -117,7 +128,7 @@ function createServer(): McpServer {
 
 	server.registerTool("read-file", {
 		title: "Read a Forge repo file",
-		description: "For one known path only; not a substitute for get-example or read-doc. Reads one text file from IngloriousCoderz/inglorious-forge by its repo path. Example: packages/store/src/index.js or examples/apps/web-todomvc/README.md.",
+		description: "Avoid for package APIs; use get-api. For one known path only; not a substitute for get-example or read-doc. Reads one text file from IngloriousCoderz/inglorious-forge by its repo path. Example: packages/store/src/index.js or examples/apps/web-todomvc/README.md.",
 		inputSchema: z.object({ path: z.string().describe("Path inside the repo, with no leading slash") }),
 		annotations: READ,
 	}, async ({ path }) => guard(() => readFileText(path)))

@@ -33,6 +33,14 @@ await call("search", { query: "createStore", limit: 4 })
 await call("list-examples", { package: "engine" }, 20)
 await call("get-example", { name: "pong" }, 25)
 {
+	const specs = ["@inglorious/web/form", "@inglorious/charts"]
+	const api = await call("get-api", { specs }, 8)
+	const full = await call("get-api", { specs: ["@inglorious/web/form"] }, 1)
+	const focused = await call("get-api", { specs: ["@inglorious/web/form"], names: ["Form"] }, 1)
+	if (!/getFieldValue/.test(api) || !/Chart/.test(api) || focused.length >= full.length || api.length > 40_500) { await client.close(); console.error("SMOKE FAILED (get-api)", api.length, full.length, focused.length); process.exit(1) }
+	console.log(`get-api sizes: both specs ${api.length}, form ${full.length}, form+names ${focused.length}`)
+}
+{
 	const r = await client.callTool({ name: "get-example", arguments: { name: "pogn" } })
 	if (!r.isError || !/Closest: .*pong/.test(text(r))) { await client.close(); console.error("\nSMOKE FAILED (get-example unknown):", text(r)); process.exit(1) }
 	const cli = await call("validate-imports", { code: `import { x } from "@inglorious/create-app"\nimport "@inglorious/create-game"` })
