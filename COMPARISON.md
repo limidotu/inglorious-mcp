@@ -67,3 +67,30 @@ The MCP run also passed. It used many more tool calls. `validate-imports` flagge
 Sonnet re-synced the corpus so destructuring exports and `.d.ts` names are included. I sent every `@inglorious` import from `run2-mcp/src` to a fresh `validate-imports` call.
 
 `getFieldError`, `getFieldValue`, and `setRoutes` now pass. The summary is 0 errors and 0 unverifiable. The earlier rejections of those names were false. `isFieldTouched` is still absent from the finished source, so this re-check does not cover it.
+
+## Run 3
+
+Same empty-folder prompt as Run 2, after the tool descriptions were tuned. Folder `D:\school\hackathon\inglorious-e2e\run3-mcp`. MCP only. The server description for `search` now says to open a matching example with `get-example` before any `read-file`.
+
+[Run 3 web app with MCP](68f9d46a-46aa-42d1-b244-3b7f94402e1a) made 59 Inglorious calls. Run 2 made 55.
+
+| Tool | Run 2 | Run 3 |
+| --- | --- | --- |
+| `read-file` | 24 | 32 |
+| `search` | 11 | 8 |
+| `read-skill` | 8 | 7 |
+| `read-doc` | 3 | 4 |
+| `validate-imports` | 3 | 1 |
+| `get-example` | 2 | 1 |
+| `create-command` | 0 | 2 |
+| `read-package` | 1 | 2 |
+| `list-skills` | 1 | 0 |
+| `list-examples` | 1 | 1 |
+| `list-packages` | 1 | 0 |
+| `list-docs` | 0 | 1 |
+
+`pnpm test` was in the shell log 3 times, and `pnpm build` twice. I re-ran the tests. 8 passed. I did not re-run the build. The agent reported that the build passed.
+
+`validate-imports` ran once, on a draft named `run3-mcp-imports.ts`. Replayed on the current server, that draft is 17 ok, 0 errors, 0 unverifiable. `getFieldError` and `getFieldValue` pass. The finished `src` and `types/index.d.ts` imports are 54 ok, 0 errors, 0 unverifiable.
+
+The total did not fall. `read-file` rose by 8. `search` fell by 3 and `validate-imports` fell from 3 to 1. `get-example` was used once, not before the `read-file` calls.
