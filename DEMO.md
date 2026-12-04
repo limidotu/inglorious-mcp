@@ -51,3 +51,17 @@ Call `validate-imports`.
 The result is an error. `fluxPaddle` is an unknown export. That file exports `collidesWith`, `collisionGroupOf`, `findCollision`, and `findCollisions`.
 
 Say: The command avoids the hang. The example supplies the feature. The check stops a made-up name.
+
+## Timed rehearsal
+
+The rehearsal used a fresh server on 3 Dec 2026.
+
+The CLI prompt was still open at 12 seconds. The folder stayed empty.
+
+`create-command` returned in 10 ms. The command line matches the block above.
+
+`search` returned in 225 ms. The first hit is still pong, score 13.2, path `examples/games/pong`.
+
+`get-example` returned in 3 ms. The payload is 24 KB. It still contains `src/types/ball.ijs` and `src/types/paddle.ijs`.
+
+`validate-imports` returned in 3 ms. The error still names `collidesWith`, `collisionGroupOf`, `findCollision`, and `findCollisions`.

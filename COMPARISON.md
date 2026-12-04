@@ -89,7 +89,7 @@ Same empty-folder prompt as Run 2, after the tool descriptions were tuned. Folde
 | `list-packages` | 1 | 0 |
 | `list-docs` | 0 | 1 |
 
-`pnpm test` was in the shell log 3 times, and `pnpm build` twice. I re-ran the tests. 8 passed. I did not re-run the build. The agent reported that the build passed.
+`pnpm test` was in the shell log 3 times, and `pnpm build` twice. I re-ran the tests. 8 passed. I re-ran the build. It passed.
 
 `validate-imports` ran once, on a draft named `run3-mcp-imports.ts`. Replayed on the current server, that draft is 17 ok, 0 errors, 0 unverifiable. `getFieldError` and `getFieldValue` pass. The finished `src` and `types/index.d.ts` imports are 54 ok, 0 errors, 0 unverifiable.
 
