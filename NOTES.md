@@ -17,3 +17,46 @@
 - [Sonnet] validator false positives fixed: sync.ts export parser now handles destructuring exports (object/array, renames, defaults, multi-line), export default, export * as, export { default as X } from, multi-line lists, async function*, and comments. It also parses each exports entry's `types` .d.ts and unions runtime names with the JS names. Type-only names go in `typeExports` and show as ok (type). Non-JS subpaths (.css etc.) are recorded as `assets` and pass. Entries with unresolvable export forms stay partial and give warn, not error. New `npm run selftest` checks all 668 example imports: 71 errors before, 0 errors and 0 warnings after. web/form and web/router names are ok; useStore and createGame stay rejected. Corpus re-synced.
 - [Grok] Run 2 MCP call mix, 55 calls: `read-file` 24, `search` 11, `read-skill` 8, `read-doc` 3, `validate-imports` 3, `get-example` 2, and one each of `list-skills`, `list-examples`, `list-packages`, `read-package`. Suggestions only, no `src/` edit. `search` should say: open the top example with `get-example` before any `read-file`. `read-file` should say: one known path, not a substitute for `get-example`. `read-skill` should say: read `forge` first, then only the skill it names. `validate-imports` should say: once, on the file you will keep, not on each draft.
 - [Sonnet] tool descriptions tuned for fewer calls
+- [Grok] Run 3 `read-file` paths, 32 calls, each path once. Counts: package src 20, `.d.ts` 10, docs 0, examples 0, other 2.
+
+Package src (20). The agent was reading the login form, the chart, the store ids, the test helper, and how a mouse event reaches a button.
+`packages/ui/src/input/index.js`
+`packages/charts/src/index.js`
+`packages/web/src/form/index.js`
+`packages/web/src/form/handlers.js`
+`packages/ui/src/controls/input/index.js`
+`packages/web/src/test/index.js`
+`packages/ui/src/controls/button/index.js`
+`packages/web/src/test.js`
+`packages/store/src/test.js`
+`packages/charts/src/core/standardizer/index.js`
+`packages/charts/src/core/standardizer/resolve-input.js`
+`packages/ui/src/layout/container/index.js`
+`packages/store/src/entities.js`
+`packages/store/src/auto-create.js`
+`packages/charts/src/core/default-primitives.js`
+`packages/web/src/form/helpers.js`
+`packages/charts/src/handlers/chart-handlers.js`
+`packages/web/src/directives/spread.js`
+`packages/web/src/spread/with-spread.js`
+`packages/web/src/spread/apply-element-props.js`
+
+`.d.ts` (10). The agent was reading types for Form, Chart, Input, Button, login events, the router, and Container.
+`packages/web/types/form.d.ts`
+`packages/charts/types/index.d.ts`
+`packages/ui/types/controls/input.d.ts`
+`packages/store/types/index.d.ts`
+`packages/store/types/events.d.ts`
+`packages/web/types/router.d.ts`
+`packages/web/types/test.d.ts`
+`packages/store/types/store.d.ts`
+`packages/ui/types/layout/container.d.ts`
+`packages/ui/types/controls/button.d.ts`
+
+Docs (0). The agent opened no doc with `read-file`.
+
+Examples (0). The agent opened no example with `read-file`.
+
+Other (2). The agent was finding the web test export and the container widths.
+`packages/web/package.json`
+`packages/ui/src/layout/container/style.css`
