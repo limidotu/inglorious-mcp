@@ -94,3 +94,29 @@ Same empty-folder prompt as Run 2, after the tool descriptions were tuned. Folde
 `validate-imports` ran once, on a draft named `run3-mcp-imports.ts`. Replayed on the current server, that draft is 17 ok, 0 errors, 0 unverifiable. `getFieldError` and `getFieldValue` pass. The finished `src` and `types/index.d.ts` imports are 54 ok, 0 errors, 0 unverifiable.
 
 The total did not fall. `read-file` rose by 8. `search` fell by 3 and `validate-imports` fell from 3 to 1. `get-example` was used once, not before the `read-file` calls.
+
+## Run 4
+
+Same empty-folder prompt, after `get-api` was added. Folder `D:\school\hackathon\inglorious-e2e\run4-mcp`. MCP only. The live `get-api` description says to use it instead of `read-file` on package source or `.d.ts` files.
+
+[Run 4 web app with MCP](15b8b21f-f8b7-4eec-b4a4-3d092f7a6969) made 23 Inglorious calls. Run 2 made 55. Run 3 made 59.
+
+| Tool | Run 2 | Run 3 | Run 4 |
+| --- | --- | --- | --- |
+| `read-file` | 24 | 32 | 0 |
+| `get-api` | 0 | 0 | 5 |
+| `search` | 11 | 8 | 2 |
+| `read-skill` | 8 | 7 | 8 |
+| `read-doc` | 3 | 4 | 1 |
+| `validate-imports` | 3 | 1 | 1 |
+| `get-example` | 2 | 1 | 2 |
+| `create-command` | 0 | 2 | 2 |
+| `read-package` | 1 | 2 | 2 |
+| `list-skills` | 1 | 0 | 0 |
+| `list-examples` | 1 | 1 | 0 |
+| `list-packages` | 1 | 0 | 0 |
+| `list-docs` | 0 | 1 | 0 |
+
+The shell log has one `pnpm build` and several `pnpm test` commands. I re-ran the tests. 11 passed. I re-ran the build. It passed.
+
+`read-file` was 0. The 5 `get-api` calls asked for `@inglorious/web/form`, `@inglorious/charts`, `@inglorious/web/router`, `@inglorious/ui/controls/input`, `@inglorious/ui/button`, `@inglorious/web/test`, and `@inglorious/store/test`. `validate-imports` ran once, on a draft. I did not replay that call.
