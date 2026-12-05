@@ -54,6 +54,7 @@ const { values: opts } = parseArgs({
     configs: { type: "string", default: "A,B" },
     out: { type: "string" },
     resume: { type: "boolean", default: false },
+    mcp: { type: "string", default: "npm" },
   },
 })
 if (!opts.out) throw new Error("--out <dir> is required")
@@ -67,13 +68,52 @@ const runId = new Date().toISOString().replace(/[:.]/g, "-")
 mkdirSync(join(out, "streams"), { recursive: true })
 const resultsFile = join(out, "results.jsonl")
 
+// --mcp npm: the published package in the tools folder. --mcp local: this
+// checkout's src/cli.js (record the commit; used to test unpublished fixes).
+if (!["npm", "local"].includes(opts.mcp)) throw new Error("--mcp npm|local")
+const LOCAL_CLI = join(BENCH_DIR, "..", "src", "cli.js")
+const mcpCli = opts.mcp === "local" ? resolve(LOCAL_CLI) : MCP_CLI
+const git = (...args) =>
+  spawnSync("git", args, { cwd: BENCH_DIR, encoding: "utf8" }).stdout.trim()
+const mcpSource =
+  opts.mcp === "local"
+    ? {
+        source: "local",
+        commit: git("rev-parse", "HEAD"),
+        dirty: git("status", "--porcelain", "--", "src", "data") !== "",
+      }
+    : { source: "npm", version: "see fixtures.json inglorious_mcp" }
+
 const MCP_CONFIGS = {
   A: { mcpServers: {} },
   B: {
     mcpServers: {
-      inglorious: { command: "node", args: [MCP_CLI, "--slim"] },
+      inglorious: { command: "node", args: [mcpCli, "--slim"] },
     },
   },
+}
+
+// Errors of the account or the service, not of the task: stop the batch.
+const HARNESS_ERROR =
+  /rate.?limit|usage limit|429|overloaded|not logged in|no_credential|authentication|invalid api key|credit balance|quota/i
+function harnessError(file, metrics, agent) {
+  if (agent.exit === -1) return `spawn failed: ${agent.stderr}`
+  const text = existsSync(file) ? readFileSync(file, "utf8") : ""
+  const result = text
+    .split("\n")
+    .filter(Boolean)
+    .findLast((l) => l.includes('"type":"result"'))
+  const parsed = result ? JSON.parse(result) : null
+  const hit = [
+    parsed?.is_error ? `${parsed.api_error ?? ""} ${parsed.result ?? ""}` : "",
+    parsed?.terminal_reason === "api_error" ? "api_error" : "",
+    /rate_limit_event[^}]*"status":"(rejected|blocked)/.test(text)
+      ? "rate limit rejected"
+      : "",
+    metrics.subtype === "no_result" ? `no result; stderr: ${agent.stderr}` : "",
+    agent.stderr,
+  ].find((s) => s && (HARNESS_ERROR.test(s) || s.startsWith("no result")))
+  return hit ? hit.slice(0, 300) : null
 }
 
 /** The order of runs: configs interleaved per task, first config alternating per rep. */
@@ -247,6 +287,7 @@ writeFileSync(
       model: MODEL,
       maxTurns: MAX_TURNS,
       claude,
+      mcp: mcpSource,
       fixtures: JSON.parse(
         readFileSync(join(BENCH_DIR, "fixtures.json"), "utf8"),
       ),
@@ -269,6 +310,24 @@ for (const { task, config, rep, position } of runs) {
   const before = snapshot(dir)
   const agent = await runAgent({ task, config, dir, stream })
   const metrics = parseStream(stream)
+  const problem = harnessError(stream, metrics, agent)
+  if (problem) {
+    appendFileSync(
+      resultsFile,
+      JSON.stringify({
+        runId,
+        task,
+        config,
+        rep,
+        position,
+        harness_error: problem,
+        wall_ms: agent.wall_ms,
+        ...metrics,
+      }) + "\n",
+    )
+    console.error("HARNESS ERROR, stopping the batch: " + problem)
+    process.exit(2)
+  }
   const checks = runChecks(task, dir, before)
   const row = {
     runId,

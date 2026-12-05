@@ -10,6 +10,7 @@ const rows = readFileSync(file, "utf8")
   .split("\n")
   .filter(Boolean)
   .map((l) => JSON.parse(l))
+  .filter((r) => !r.harness_error)
 
 const total = (r) =>
   r.usage.input + r.usage.cache_creation + r.usage.cache_read + r.usage.output
@@ -91,7 +92,7 @@ lines.push(
   `| mean of tasks | | | ${overall.map((xs) => (xs.length ? signed(xs.reduce((s, x) => s + x, 0) / xs.length) : "n/a")).join(" | ")} |`,
 )
 
-const b = rows.filter((r) => r.config === "B")
+const b = rows.filter((r) => r.config === "B" && !r.harness_error)
 if (b.length)
   lines.push(
     "",

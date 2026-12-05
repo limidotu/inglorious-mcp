@@ -62,3 +62,7 @@ node bench/summarize.mjs bench/results/pilot
 - `--setting-sources project` keeps user settings out, but user-level `CLAUDE.md`/memory may still load. It is the same in both configs.
 - The corpus the MCP serves is a snapshot of a newer Forge than some npm packages (see the `text.js` note); the benchmark measures that as shipped.
 - Small `--reps` give wide ranges; read medians with the min-max, not as significance tests.
+
+## Pilot (reps 1)
+
+`bench/results/pilot/` holds the pilot: 6 runs, config B using the local build (`--mcp local`, repo commit c6dd631, which fixes validate-imports for type-only imports; npm 0.1.1 still has that bug). The commit is recorded in `run-info.json`. `--mcp npm` (default) uses the published package from the tools folder, for the full run once 0.1.2 is out. A rate-limit, usage-limit or auth error in the stream is recorded as `harness_error` and stops the batch.
