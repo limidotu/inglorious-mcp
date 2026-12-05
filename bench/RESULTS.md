@@ -12,7 +12,7 @@ Question: does adding `inglorious-mcp` in slim mode make a coding agent faster o
 ## Setup
 
 - Model `claude-sonnet-5-5`, Claude Code 2.1.335, `claude -p`, `--setting-sources project`, `--strict-mcp-config`, the same tool allowlist in both configs, 80 turns and 15 minutes per run. Same prompt, same fixture, fresh copy per run, dependencies installed before the clock.
-- A: empty MCP config. B: `inglorious-mcp --slim` from this repo's checkout (`--mcp local`), source commit `eee8438` (recorded in `results/full/run-info-part1.json` and `run-info.json`). `src/` and `data/` did not change during the run; the resume only touched `bench/`.json` (`c6dd631`'s `src/`and`data/`, unchanged for the whole run; later commits only touched `bench/` and a test).
+- A: empty MCP config. B: `inglorious-mcp --slim` from this repo's checkout (`--mcp local`), source commit `eee8438` (recorded in `results/full/run-info-part1.json` and `run-info.json`). `src/` and `data/` did not change during the run; the resume only touched `bench/`.
 - Ordering: sequential, configs interleaved per task, first config alternating per repetition.
 - Tasks: T1-T3 are skills-covered (todo list, ship + score, RTK migration); T4-T5 go beyond the skills (live `@inglorious/charts` chart with the realtime decorator; platformer with the engine's `jumpable` and `modernVelocity`). See README for why they were chosen.
 - Fixtures: create-app 1.34.2 and create-game 1.6.3 (published versions, see `fixtures.json`).
