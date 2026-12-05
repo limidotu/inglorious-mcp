@@ -21,7 +21,7 @@ Needs Node 22.12 or newer.
 Claude Code:
 
 ```sh
-claude mcp add inglorious -- npx -y inglorious-mcp
+claude mcp add inglorious -- pnpm dlx inglorious-mcp
 ```
 
 Cursor, in `.cursor/mcp.json`:
@@ -30,29 +30,29 @@ Cursor, in `.cursor/mcp.json`:
 {
   "mcpServers": {
     "inglorious": {
-      "command": "npx",
-      "args": ["-y", "inglorious-mcp"]
+      "command": "pnpm",
+      "args": ["dlx", "inglorious-mcp"]
     }
   }
 }
 ```
 
-Any other MCP client takes the same command: `npx -y inglorious-mcp`.
+Any other MCP client takes the same command: `pnpm dlx inglorious-mcp`. npm works too: `npx -y inglorious-mcp`.
 
 ### Slim mode
 
 Slim mode registers only the four tools marked below, with no resources and no prompts, to keep the agent's context small:
 
 ```sh
-claude mcp add inglorious -- npx -y inglorious-mcp --slim
+claude mcp add inglorious -- pnpm dlx inglorious-mcp --slim
 ```
 
 ```json
 {
   "mcpServers": {
     "inglorious": {
-      "command": "npx",
-      "args": ["-y", "inglorious-mcp", "--slim"]
+      "command": "pnpm",
+      "args": ["dlx", "inglorious-mcp", "--slim"]
     }
   }
 }
@@ -107,10 +107,10 @@ The server tells the agent which snapshot it serves: the server instructions, `l
 To rebuild from a checkout of this repository:
 
 ```sh
-npm install
-npm run build:corpus                       # the latest Forge release
-npm run build:corpus -- --ref <sha>        # a tag, branch or commit sha
-npm run build:corpus -- --forge <path>     # an existing Forge checkout
+pnpm install
+pnpm build:corpus                       # the latest Forge release
+pnpm build:corpus -- --ref <sha>        # a tag, branch or commit sha
+pnpm build:corpus -- --forge <path>     # an existing Forge checkout
 ```
 
 A release is downloaded from `codeload.github.com` and read from a temporary folder, which is removed afterwards. Set `GITHUB_TOKEN` to lift the anonymous GitHub API rate limit. `read-file` falls back to GitHub, pinned to the snapshot commit, for a path the corpus does not hold, such as package source. Set `INGLORIOUS_MCP_OFFLINE=1` to turn that off.
@@ -136,9 +136,9 @@ const server = createServer() // or createServer({ slim: true })
 ## Development
 
 ```sh
-npm ci
-npm run lint
-npm test     # builds the corpus first if data/corpus.json is missing
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm test     # builds the corpus first if data/corpus.json is missing
 ```
 
 ## License

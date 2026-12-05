@@ -10,14 +10,14 @@ export const CORPUS_PATH = fileURLToPath(
 
 let corpus
 
-/** The corpus built by `npm run build:corpus`; it ships in the npm tarball. */
+/** The corpus built by `pnpm build:corpus`; it ships in the npm tarball. */
 export function loadCorpus() {
   if (corpus) return corpus
   try {
     corpus = JSON.parse(readFileSync(CORPUS_PATH, "utf8"))
   } catch (error) {
     throw new Error(
-      `The corpus (data/corpus.json) is missing or unreadable: ${error.message}. Run \`npm run build:corpus\` in the inglorious-mcp repository.`,
+      `The corpus (data/corpus.json) is missing or unreadable: ${error.message}. Run \`pnpm build:corpus\` in the inglorious-mcp repository.`,
       { cause: error },
     )
   }

@@ -14,12 +14,15 @@ jobs:
         node: [22, 24, 26]
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
       # Builds the corpus from the latest Forge release when data/corpus.json is missing.
       - name: Resolve the latest Forge release
         id: forge
@@ -32,6 +35,6 @@ jobs:
         with:
           path: data
           key: corpus-${{ steps.forge.outputs.sha }}-${{ hashFiles('scripts/**', 'src/config.js') }}
-      - run: npm test
+      - run: pnpm test
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
