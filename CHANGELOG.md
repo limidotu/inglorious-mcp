@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - README: install steps for Codex, OpenCode, Hermes Agent and VS Code, next to Claude Code and Cursor.
+- The corpus is rebuilt from the Forge release `@inglorious/web@6.34.0` (69916e2).
 
 ## 0.1.0
 

@@ -1,6 +1,6 @@
 {
   "name": "inglorious-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A community MCP server for Inglorious Forge: search, working examples, exact APIs, create commands and import validation for coding agents.",
   "author": "limidotu",
   "license": "MIT",
