@@ -95,7 +95,7 @@ const MCP_CONFIGS = {
 
 // Errors of the account or the service, not of the task: stop the batch.
 const HARNESS_ERROR =
-  /rate.?limit|usage limit|429|overloaded|not logged in|no_credential|authentication|invalid api key|credit balance|quota/i
+  /api_error|rate.?limit|usage limit|429|overloaded|not logged in|no_credential|authentication|invalid api key|credit balance|quota/i
 function harnessError(file, metrics, agent) {
   if (agent.exit === -1) return `spawn failed: ${agent.stderr}`
   const text = existsSync(file) ? readFileSync(file, "utf8") : ""
@@ -313,7 +313,7 @@ for (const { task, config, rep, position } of runs) {
   const problem = harnessError(stream, metrics, agent)
   if (problem) {
     appendFileSync(
-      resultsFile,
+      join(out, "harness-errors.jsonl"),
       JSON.stringify({
         runId,
         task,

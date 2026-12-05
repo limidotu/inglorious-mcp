@@ -78,13 +78,24 @@ lines.push(
 )
 lines.push("|---|---|---|" + METRICS.map(() => "---").join("|") + "|")
 const overall = METRICS.map(() => [])
+const byClass = {
+  "skills-covered (T1-T3)": METRICS.map(() => []),
+  "beyond the skills (T4-T5)": METRICS.map(() => []),
+}
+const classOf = (task) =>
+  ["T1", "T2", "T3"].includes(task)
+    ? "skills-covered (T1-T3)"
+    : "beyond the skills (T4-T5)"
 for (const task of tasks) {
   const a = group(task, "A")
   const b = group(task, "B")
   if (!a.length || !b.length) continue
   const cells = METRICS.map(([, get], i) => {
     const d = pct(median(a.map(get)), median(b.map(get)))
-    if (!Number.isNaN(d) && Number.isFinite(d)) overall[i].push(d)
+    if (!Number.isNaN(d) && Number.isFinite(d)) {
+      overall[i].push(d)
+      byClass[classOf(task)][i].push(d)
+    }
     return signed(d)
   })
   const rate = (g) => `${g.filter((r) => r.pass).length}/${g.length}`
@@ -93,6 +104,14 @@ for (const task of tasks) {
 lines.push(
   `| mean of tasks | | | ${overall.map((xs) => (xs.length ? signed(xs.reduce((s, x) => s + x, 0) / xs.length) : "n/a")).join(" | ")} |`,
 )
+
+lines.push("", "By class: mean of the per-task median changes, B vs A", "")
+lines.push("| class | " + METRICS.map((m) => m[0]).join(" | ") + " |")
+lines.push("|---|" + METRICS.map(() => "---").join("|") + "|")
+for (const [name, cols] of Object.entries(byClass))
+  lines.push(
+    `| ${name} | ${cols.map((xs) => (xs.length ? signed(xs.reduce((s, x) => s + x, 0) / xs.length) : "n/a")).join(" | ")} |`,
+  )
 
 const b = rows.filter((r) => r.config === "B" && !r.harness_error)
 if (b.length)

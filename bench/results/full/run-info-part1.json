@@ -1,0 +1,347 @@
+{
+  "runId": "2026-12-05T21-45-57-638Z",
+  "reps": 5,
+  "taskIds": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+  ],
+  "configs": [
+    "A",
+    "B"
+  ],
+  "model": "claude-sonnet-5-5",
+  "maxTurns": "80",
+  "claude": "C:/Users/dlash/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/claude-code/2.1.335/b4d854cb6e07/claude.exe",
+  "mcp": {
+    "source": "local",
+    "commit": "eee8438fe96f1ee56a3350461bb6459e72fd4b7e",
+    "dirty": false
+  },
+  "fixtures": {
+    "builtAt": "2026-12-05T21:35:53.503Z",
+    "inglorious_mcp": "0.1.1",
+    "create_app": "1.34.2",
+    "create_game": "1.6.3",
+    "app": {
+      "@inglorious/web": "6.34.0",
+      "@inglorious/store": "12.9.6",
+      "@reduxjs/toolkit": "2.16.0",
+      "@inglorious/charts": "12.2.8"
+    },
+    "game": {
+      "@inglorious/engine": "24.17.0",
+      "@inglorious/renderer-2d": "22.7.0",
+      "@inglorious/store": "12.9.6",
+      "@inglorious/utils": "5.13.0"
+    },
+    "skills": {
+      "app": "app/.claude/skills (copy of .agents/skills)",
+      "game": "game/.claude/skills (copy of .agents/skills)"
+    }
+  },
+  "order": [
+    {
+      "task": "T1",
+      "config": "A",
+      "rep": 0,
+      "position": 0
+    },
+    {
+      "task": "T1",
+      "config": "B",
+      "rep": 0,
+      "position": 1
+    },
+    {
+      "task": "T2",
+      "config": "A",
+      "rep": 0,
+      "position": 0
+    },
+    {
+      "task": "T2",
+      "config": "B",
+      "rep": 0,
+      "position": 1
+    },
+    {
+      "task": "T3",
+      "config": "A",
+      "rep": 0,
+      "position": 0
+    },
+    {
+      "task": "T3",
+      "config": "B",
+      "rep": 0,
+      "position": 1
+    },
+    {
+      "task": "T4",
+      "config": "A",
+      "rep": 0,
+      "position": 0
+    },
+    {
+      "task": "T4",
+      "config": "B",
+      "rep": 0,
+      "position": 1
+    },
+    {
+      "task": "T5",
+      "config": "A",
+      "rep": 0,
+      "position": 0
+    },
+    {
+      "task": "T5",
+      "config": "B",
+      "rep": 0,
+      "position": 1
+    },
+    {
+      "task": "T1",
+      "config": "B",
+      "rep": 1,
+      "position": 0
+    },
+    {
+      "task": "T1",
+      "config": "A",
+      "rep": 1,
+      "position": 1
+    },
+    {
+      "task": "T2",
+      "config": "B",
+      "rep": 1,
+      "position": 0
+    },
+    {
+      "task": "T2",
+      "config": "A",
+      "rep": 1,
+      "position": 1
+    },
+    {
+      "task": "T3",
+      "config": "B",
+      "rep": 1,
+      "position": 0
+    },
+    {
+      "task": "T3",
+      "config": "A",
+      "rep": 1,
+      "position": 1
+    },
+    {
+      "task": "T4",
+      "config": "B",
+      "rep": 1,
+      "position": 0
+    },
+    {
+      "task": "T4",
+      "config": "A",
+      "rep": 1,
+      "position": 1
+    },
+    {
+      "task": "T5",
+      "config": "B",
+      "rep": 1,
+      "position": 0
+    },
+    {
+      "task": "T5",
+      "config": "A",
+      "rep": 1,
+      "position": 1
+    },
+    {
+      "task": "T1",
+      "config": "A",
+      "rep": 2,
+      "position": 0
+    },
+    {
+      "task": "T1",
+      "config": "B",
+      "rep": 2,
+      "position": 1
+    },
+    {
+      "task": "T2",
+      "config": "A",
+      "rep": 2,
+      "position": 0
+    },
+    {
+      "task": "T2",
+      "config": "B",
+      "rep": 2,
+      "position": 1
+    },
+    {
+      "task": "T3",
+      "config": "A",
+      "rep": 2,
+      "position": 0
+    },
+    {
+      "task": "T3",
+      "config": "B",
+      "rep": 2,
+      "position": 1
+    },
+    {
+      "task": "T4",
+      "config": "A",
+      "rep": 2,
+      "position": 0
+    },
+    {
+      "task": "T4",
+      "config": "B",
+      "rep": 2,
+      "position": 1
+    },
+    {
+      "task": "T5",
+      "config": "A",
+      "rep": 2,
+      "position": 0
+    },
+    {
+      "task": "T5",
+      "config": "B",
+      "rep": 2,
+      "position": 1
+    },
+    {
+      "task": "T1",
+      "config": "B",
+      "rep": 3,
+      "position": 0
+    },
+    {
+      "task": "T1",
+      "config": "A",
+      "rep": 3,
+      "position": 1
+    },
+    {
+      "task": "T2",
+      "config": "B",
+      "rep": 3,
+      "position": 0
+    },
+    {
+      "task": "T2",
+      "config": "A",
+      "rep": 3,
+      "position": 1
+    },
+    {
+      "task": "T3",
+      "config": "B",
+      "rep": 3,
+      "position": 0
+    },
+    {
+      "task": "T3",
+      "config": "A",
+      "rep": 3,
+      "position": 1
+    },
+    {
+      "task": "T4",
+      "config": "B",
+      "rep": 3,
+      "position": 0
+    },
+    {
+      "task": "T4",
+      "config": "A",
+      "rep": 3,
+      "position": 1
+    },
+    {
+      "task": "T5",
+      "config": "B",
+      "rep": 3,
+      "position": 0
+    },
+    {
+      "task": "T5",
+      "config": "A",
+      "rep": 3,
+      "position": 1
+    },
+    {
+      "task": "T1",
+      "config": "A",
+      "rep": 4,
+      "position": 0
+    },
+    {
+      "task": "T1",
+      "config": "B",
+      "rep": 4,
+      "position": 1
+    },
+    {
+      "task": "T2",
+      "config": "A",
+      "rep": 4,
+      "position": 0
+    },
+    {
+      "task": "T2",
+      "config": "B",
+      "rep": 4,
+      "position": 1
+    },
+    {
+      "task": "T3",
+      "config": "A",
+      "rep": 4,
+      "position": 0
+    },
+    {
+      "task": "T3",
+      "config": "B",
+      "rep": 4,
+      "position": 1
+    },
+    {
+      "task": "T4",
+      "config": "A",
+      "rep": 4,
+      "position": 0
+    },
+    {
+      "task": "T4",
+      "config": "B",
+      "rep": 4,
+      "position": 1
+    },
+    {
+      "task": "T5",
+      "config": "A",
+      "rep": 4,
+      "position": 0
+    },
+    {
+      "task": "T5",
+      "config": "B",
+      "rep": 4,
+      "position": 1
+    }
+  ]
+}
