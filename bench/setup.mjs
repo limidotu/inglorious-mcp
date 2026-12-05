@@ -103,6 +103,8 @@ if (!existsSync(app)) {
   )
   // T3 ports a Redux Toolkit slice, so the app has the dependency.
   must("add RTK", pnpm(["add", "@reduxjs/toolkit"], app))
+  // T4 draws charts, so the app has the charts package for both configs.
+  must("add charts", pnpm(["add", "@inglorious/charts"], app))
   materializeSkills(app)
 }
 if (!existsSync(game)) {
@@ -144,10 +146,12 @@ const manifest = {
   create_app: appCreate,
   create_game: gameCreate,
   app: Object.fromEntries(
-    ["@inglorious/web", "@inglorious/store", "@reduxjs/toolkit"].map((n) => [
-      n,
-      installed(app, n),
-    ]),
+    [
+      "@inglorious/web",
+      "@inglorious/store",
+      "@reduxjs/toolkit",
+      "@inglorious/charts",
+    ].map((n) => [n, installed(app, n)]),
   ),
   game: Object.fromEntries(
     [

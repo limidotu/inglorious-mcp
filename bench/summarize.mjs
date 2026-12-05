@@ -18,7 +18,7 @@ const METRICS = [
   ["wall (s)", (r) => r.wall_ms / 1000, 1],
   ["total tokens", total, 0],
   ["output tokens", (r) => r.usage.output, 0],
-  ["cost ($)", (r) => r.total_cost_usd, 3],
+  ["API-price estimate ($)", (r) => r.total_cost_usd, 3],
   ["turns", (r) => r.num_turns, 0],
   ["tool calls", (r) => r.tool_calls_total, 0],
   ["MCP calls", (r) => r.mcp_calls, 0],
@@ -47,6 +47,8 @@ const group = (task, config) =>
   rows.filter((r) => r.task === task && r.config === config)
 
 const lines = [
+  "API-price estimate: Claude Code total_cost_usd, what the run would cost at API prices; the runs used a Claude Pro subscription, so nothing was billed per run.",
+  "",
   `Source: ${file}  (${rows.length} runs; cells are median (min-max))`,
   "",
 ]

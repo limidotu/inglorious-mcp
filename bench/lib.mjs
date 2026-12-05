@@ -40,6 +40,8 @@ export const TASKS = {
   T1: { fixture: "app", typecheck: ["exec", "tsc", "-p", "tsconfig.app.json"] },
   T2: { fixture: "game", typecheck: ["typecheck"] },
   T3: { fixture: "app", typecheck: ["exec", "tsc", "-p", "tsconfig.app.json"] },
+  T4: { fixture: "app", typecheck: ["exec", "tsc", "-p", "tsconfig.app.json"] },
+  T5: { fixture: "game", typecheck: ["typecheck"] },
 }
 
 const HIDDEN_SPEC = {

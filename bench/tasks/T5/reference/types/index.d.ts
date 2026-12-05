@@ -1,0 +1,7 @@
+export type * from "./coin"
+export type * from "./game"
+export type * from "./hero"
+export type * from "./landings"
+export type * from "./platform"
+export type * from "./player"
+export type * from "./score"
