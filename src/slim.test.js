@@ -62,4 +62,28 @@ describe("slim mode", () => {
     expect(client.getInstructions()).toMatch(/snapshot of Forge/)
     await client.close()
   })
+
+  it.each([
+    ["slim", { slim: true }],
+    ["full", {}],
+  ])(
+    "names only registered tools in the %s instructions",
+    async (_, options) => {
+      const full = await connect()
+      const all = (await full.listTools()).tools.map((tool) => tool.name)
+      await full.close()
+      const client = await connect(options)
+      const registered = new Set(
+        (await client.listTools()).tools.map((tool) => tool.name),
+      )
+      const named = all.filter((name) =>
+        new RegExp(String.raw`(?<![\w-])${name}(?![\w-])`).test(
+          client.getInstructions(),
+        ),
+      )
+      expect(named.length).toBeGreaterThan(0)
+      for (const name of named) expect(registered.has(name), name).toBe(true)
+      await client.close()
+    },
+  )
 })
