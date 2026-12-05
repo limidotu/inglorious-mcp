@@ -1,0 +1,21 @@
+{
+  "builtAt": "2026-12-05T20:50:31.497Z",
+  "inglorious_mcp": "0.1.1",
+  "create_app": "1.34.2",
+  "create_game": "1.6.3",
+  "app": {
+    "@inglorious/web": "6.34.0",
+    "@inglorious/store": "12.9.6",
+    "@reduxjs/toolkit": "2.16.0"
+  },
+  "game": {
+    "@inglorious/engine": "24.17.0",
+    "@inglorious/renderer-2d": "22.7.0",
+    "@inglorious/store": "12.9.6",
+    "@inglorious/utils": "5.13.0"
+  },
+  "skills": {
+    "app": "app/.claude/skills (copy of .agents/skills)",
+    "game": "game/.claude/skills (copy of .agents/skills)"
+  }
+}

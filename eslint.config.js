@@ -4,7 +4,13 @@ import simpleImportSortPlugin from "eslint-plugin-simple-import-sort"
 import globals from "globals"
 
 export default defineConfig([
-  globalIgnores(["data", "dist", "scripts/corpus/fixtures"]),
+  globalIgnores([
+    "data",
+    "dist",
+    "scripts/corpus/fixtures",
+    "bench/tasks",
+    "bench/results",
+  ]),
   {
     files: ["**/*.{js,mjs,cjs}"],
     extends: ["js/recommended"],
@@ -26,7 +32,11 @@ export default defineConfig([
     },
   },
   {
-    files: ["**/*.{test,spec}.{js,mjs,cjs}", "**/test/**"],
+    files: ["**/*.{test,spec}.{js,mjs,cjs}", "**/test/**", "bench/**"],
     rules: { "no-magic-numbers": "off" },
+  },
+  {
+    files: ["bench/**"],
+    rules: { "no-console": "off" },
   },
 ])

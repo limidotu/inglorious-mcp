@@ -3,3 +3,5 @@ docs/hackathon/
 package-lock.json
 .cursor/
 scripts/corpus/fixtures/
+bench/tasks/
+bench/results/
