@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- README: install steps for Codex, OpenCode, Hermes Agent and VS Code, next to Claude Code and Cursor.
+
 ## 0.1.0
 
 First release.

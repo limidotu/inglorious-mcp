@@ -16,15 +16,17 @@ The [agent skills](https://inglorious.dev/.well-known/agent-skills/) tell an age
 
 ## Install
 
-Needs Node 22.12 or newer.
+Needs Node 22.12 or newer. Every client runs the same command, `pnpm dlx inglorious-mcp`. npm works too: `npx -y inglorious-mcp`.
 
-Claude Code:
+### Claude Code
 
 ```sh
 claude mcp add inglorious -- pnpm dlx inglorious-mcp
 ```
 
-Cursor, in `.cursor/mcp.json`:
+### Cursor
+
+In `.cursor/mcp.json`, or `~/.cursor/mcp.json` for every project:
 
 ```json
 {
@@ -37,25 +39,72 @@ Cursor, in `.cursor/mcp.json`:
 }
 ```
 
-Any other MCP client takes the same command: `pnpm dlx inglorious-mcp`. npm works too: `npx -y inglorious-mcp`.
-
-### Slim mode
-
-Slim mode registers only the four tools marked below, with no resources and no prompts, to keep the agent's context small:
+### Codex
 
 ```sh
-claude mcp add inglorious -- pnpm dlx inglorious-mcp --slim
+codex mcp add inglorious -- pnpm dlx inglorious-mcp
 ```
+
+Or by hand, in `~/.codex/config.toml` (or `.codex/config.toml` in a trusted project):
+
+```toml
+[mcp_servers.inglorious]
+command = "pnpm"
+args = ["dlx", "inglorious-mcp"]
+```
+
+### OpenCode
+
+```sh
+opencode mcp add inglorious -- pnpm dlx inglorious-mcp
+```
+
+That writes to the project's `opencode.json`, or to your global config with `--global`. By hand:
 
 ```json
 {
-  "mcpServers": {
-    "inglorious": {
-      "command": "pnpm",
-      "args": ["dlx", "inglorious-mcp", "--slim"]
+  "mcp": {
+    "servers": {
+      "inglorious": {
+        "type": "local",
+        "command": ["pnpm", "dlx", "inglorious-mcp"]
+      }
     }
   }
 }
+```
+
+### Hermes Agent
+
+```sh
+hermes mcp add inglorious --command pnpm --args dlx inglorious-mcp
+```
+
+Or by hand, in `~/.hermes/config.yaml`:
+
+```yaml
+mcp_servers:
+  inglorious:
+    command: "pnpm"
+    args: ["dlx", "inglorious-mcp"]
+```
+
+`hermes mcp test inglorious` checks that it connects.
+
+### VS Code
+
+For GitHub Copilot in agent mode, run **MCP: Add Server** from the Command Palette, choose a stdio server, and give it the command `pnpm dlx inglorious-mcp` with the name `inglorious`. On macOS or Linux, the CLI does the same:
+
+```sh
+code --add-mcp '{"name":"inglorious","command":"pnpm","args":["dlx","inglorious-mcp"]}'
+```
+
+### Slim mode
+
+Slim mode registers only the four tools marked below, with no resources and no prompts, to keep the agent's context small. Add `--slim` after `inglorious-mcp` in any command or `args` above:
+
+```sh
+claude mcp add inglorious -- pnpm dlx inglorious-mcp --slim
 ```
 
 Setting `INGLORIOUS_MCP_TOOLS=slim` does the same, and so does `createServer({ slim: true })` from code.
