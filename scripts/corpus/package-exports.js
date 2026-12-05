@@ -37,6 +37,8 @@ export function packageExports(folder, manifest, repo) {
   for (const [subpath, target] of Object.entries(exportsMap(manifest))) {
     if (subpath === "./package.json") continue
     const entry = pickCondition(target)
+    if (!entry && !subpath.includes("*"))
+      addTypesOnly(scan, { base, repo, subpath, target })
     if (subpath === "." && !entry) scan.noRootEntry = true
     else if (entry && ASSET.test(entry)) scan.assets.push(subpath)
     else if (entry && subpath.includes("*"))
@@ -45,6 +47,21 @@ export function packageExports(folder, manifest, repo) {
   }
   const { unknownSubpaths } = scan
   return { ...scan, unknown: unknownSubpaths.length > NONE }
+}
+
+// An entry with only a `types` condition has no runtime file, but `import type` can still reach it.
+function addTypesOnly(scan, { base, repo, subpath, target }) {
+  const types = pickTypes(target)
+  if (!types || scan.typeExports[subpath]) return
+  const files = withSrcFallback(
+    `${base}/${types.replace(/^\.\//, "")}`,
+    types.replace(/^\.\//, ""),
+    base,
+  )
+  const dts = firstFound(files, repo, () => true)
+  if (!dts) return
+  scan.typeExports[subpath] = [...new Set([...dts.names, ...dts.types])].sort()
+  if (!dts.ok) scan.unknownSubpaths.push(subpath)
 }
 
 function exportsMap({ exports, main, module }) {
@@ -80,12 +97,15 @@ function addWildcard(
       ? `${base}/${typesPattern.replace(/^\.\//, "").replace("*", star)}`
       : null
     const api = apiEntry(dts, path, repo)
+    const declared = dts && repo.pathSet.has(dts) ? parseCached(dts) : null
+    const names = new Set([...result.names, ...(declared?.names ?? [])])
+    const types = [...result.types, ...(declared?.types ?? [])]
     for (const form of forms) {
       if (form === "." || scan.exports[form]) continue
       if (api) scan.api[form] = api
-      scan.exports[form] = [...result.names].sort()
-      scan.typeExports[form] = [...result.types]
-        .filter((type) => !result.names.has(type))
+      scan.exports[form] = [...names].sort()
+      scan.typeExports[form] = [...new Set(types)]
+        .filter((type) => !names.has(type))
         .sort()
       if (!result.ok) scan.unknownSubpaths.push(form)
     }

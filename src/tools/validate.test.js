@@ -83,3 +83,104 @@ describe("validateImportsText", () => {
     expect(validateImportsText("const a = 1")).toMatch(/No @inglorious imports/)
   })
 })
+
+describe("validateImportsText with type-only imports", () => {
+  const errors = (code) =>
+    validateImportsText(code)
+      .split("\n")
+      .filter((line) => line.startsWith("❌"))
+
+  it("accepts `import type` of a real type export", () => {
+    expect(errors(`import type { Api } from "@inglorious/web"`)).toEqual([])
+  })
+
+  it("rejects an invented type name and lists what exists", () => {
+    const [line] = errors(`import type { Nope } from "@inglorious/web"`)
+    expect(line).toMatch(/❌ Nope from @inglorious\/web.*unknown export/)
+    expect(line).toMatch(/html/)
+  })
+
+  it("accepts inline type specifiers next to values", () => {
+    expect(errors(`import { type Api, html } from "@inglorious/web"`)).toEqual(
+      [],
+    )
+    expect(
+      errors(`import { type Nope, html } from "@inglorious/web"`),
+    ).toHaveLength(1)
+  })
+
+  it("accepts default and namespace type imports", () => {
+    expect(
+      errors(`import type base from "@inglorious/eslint-config/base"`),
+    ).toEqual([])
+    expect(errors(`import type * as Web from "@inglorious/web"`)).toEqual([])
+    expect(errors(`import type Web from "@inglorious/web"`)).toHaveLength(1)
+  })
+
+  it("checks type re-exports", () => {
+    expect(errors(`export type { Api } from "@inglorious/web"`)).toEqual([])
+    expect(errors(`export { type Api, html } from "@inglorious/web"`)).toEqual(
+      [],
+    )
+    expect(errors(`export type { Nope } from "@inglorious/web"`)).toHaveLength(
+      1,
+    )
+  })
+
+  it("handles multi-line forms", () => {
+    const lines = (...parts) => parts.join("\n")
+    expect(
+      errors(
+        lines(
+          `import type {`,
+          `  Api,`,
+          `  MountOptions,`,
+          `} from "@inglorious/web"`,
+        ),
+      ),
+    ).toEqual([])
+    expect(
+      errors(
+        lines(
+          `import {`,
+          `  type Api,`,
+          `  type Nope,`,
+          `  html,`,
+          `} from "@inglorious/web"`,
+        ),
+      ),
+    ).toHaveLength(1)
+    expect(
+      errors(
+        lines(`export {`, `  type Api,`, `  html,`, `} from "@inglorious/web"`),
+      ),
+    ).toEqual([])
+  })
+
+  it("reads types from the .d.ts of wildcard and types-only entries", () => {
+    const code = [
+      `import type { Render } from "@inglorious/engine"`,
+      `import type { RectangleEntity } from "@inglorious/renderer-2d/shapes/rectangle.js"`,
+      `import type { Vector3 } from "@inglorious/utils/vector.js"`,
+    ].join("\n")
+    expect(errors(code)).toEqual([])
+    expect(
+      errors(`import type { Nope } from "@inglorious/engine"`),
+    ).toHaveLength(1)
+  })
+
+  it("still rejects value imports from a types-only entry", () => {
+    expect(errors(`import { Render } from "@inglorious/engine"`)).toHaveLength(
+      1,
+    )
+    expect(
+      errors(`import { type Render, nope } from "@inglorious/engine"`),
+    ).toHaveLength(1)
+  })
+
+  it("keeps a type name in a value position as it was", () => {
+    expect(
+      validateImportsText(`import { Api } from "@inglorious/web"`),
+    ).toMatch(/✅ Api from @inglorious\/web.*\(type\)/)
+  })
+})

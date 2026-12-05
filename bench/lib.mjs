@@ -115,14 +115,6 @@ export function changedFiles(dir, before) {
   )
 }
 
-// validate-imports checks runtime exports, so it flags valid type-only imports
-// (`import type { GameConfig } from "@inglorious/engine"`). Strip them first.
-function withoutTypeImports(code) {
-  return code
-    .replace(/import\s+type\s+[^;]*?from\s*["'][^"']+["']/gs, "")
-    .replace(/\btype\s+\w+\s*,?/g, "")
-}
-
 const tail = (text) => text.trim().slice(-DETAIL_CHARS)
 
 /**
@@ -141,7 +133,7 @@ export function runChecks(task, dir, before) {
   const errors = []
   for (const file of files) {
     const text = validateImportsText(
-      withoutTypeImports(readFileSync(join(dir, file), "utf8")),
+      readFileSync(join(dir, file), "utf8"),
       file,
     )
     for (const line of text.split("\n"))

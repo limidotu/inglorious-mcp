@@ -66,8 +66,20 @@ function checkRef(corpus, ref, tally) {
   const subKey = Object.keys(pkg.exports).find(
     (key) => key === sub || key.replace(/\.js$/, "") === sub,
   )
+  if (!subKey && isTypeOnlyEntry(pkg, sub, ref))
+    return checkNames(corpus, pkg, sub, ref, where, tally)
   if (!subKey) return checkMissingSubpath(pkg, sub, ref, where, tally)
   return checkNames(corpus, pkg, subKey, ref, where, tally)
+}
+
+// An entry with only a `types` condition (no runtime file) can be imported with
+// `import type` or inline `type` specifiers, and nothing else.
+function isTypeOnlyEntry(pkg, sub, ref) {
+  if (!pkg.typeExports?.[sub]) return false
+  if (ref.kind === "side-effect" || ref.kind === "require") return false
+  if (ref.kind === "dynamic import") return false
+  if (!ref.names.length) return ref.typeOnly
+  return ref.names.every((name) => ref.typeNames.includes(name))
 }
 
 function checkMissingSubpath(pkg, sub, ref, where, tally) {
@@ -206,7 +218,7 @@ function hintsFor(corpus, pkg, subKey, name, have, spec) {
   ].filter(Boolean)
   return (
     hints.join(" ") ||
-    `${spec} exports: ${have.slice(FIRST, SHOWN_MODULE_EXPORTS).join(", ")}`
+    `${spec} exports: ${[...have, ...(pkg.typeExports?.[subKey] ?? [])].slice(FIRST, SHOWN_MODULE_EXPORTS).join(", ")}`
   )
 }
 
@@ -253,15 +265,18 @@ function extract(code) {
   const refs = []
   const lineOf = (index) => code.slice(FIRST, index).split("\n").length
   const statements = new RegExp(
-    String.raw`\b(import|export)\s+(?:type\s+)?([^;"'\`]*?)\s*from\s*${SPEC}`,
+    String.raw`\b(import|export)\s+(type\s+)?([^;"'\`]*?)\s*from\s*${SPEC}`,
     "g",
   )
   for (const match of code.matchAll(statements)) {
-    const [, , rawClause, spec] = match
+    const [, , typeKeyword, rawClause, spec] = match
     const clause = rawClause.trim()
+    const names = namesFromClause(clause)
     refs.push({
       spec,
-      names: namesFromClause(clause),
+      names,
+      typeNames: typeKeyword ? names : typeNamesFromClause(clause),
+      typeOnly: Boolean(typeKeyword),
       kind: /\*\s*as/.test(clause) ? "namespace" : "named",
       line: lineOf(match.index),
     })
@@ -272,6 +287,7 @@ function extract(code) {
     refs.push({
       spec: match[NEXT],
       names: [],
+      typeNames: [],
       kind: "side-effect",
       line: lineOf(match.index),
     })
@@ -285,11 +301,21 @@ function extract(code) {
     refs.push({
       spec,
       names: target?.startsWith("{") ? namesFromClause(target) : [],
+      typeNames: [],
       kind: callee === "require" ? "require" : "dynamic import",
       line: lineOf(match.index),
     })
   }
   return refs
+}
+
+function typeNamesFromClause(clause) {
+  const braces = /\{([\s\S]*?)\}/.exec(clause)
+  return (braces?.[NEXT].split(",") ?? [])
+    .map((part) => part.trim())
+    .filter((part) => /^type\s+/.test(part))
+    .map((part) => /^type\s+([\w$]+)/.exec(part)?.[NEXT])
+    .filter(Boolean)
 }
 
 function namesFromClause(clause) {

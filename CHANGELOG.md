@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `validate-imports` accepts type-only imports (`import type`, inline `type` specifiers) and checks their names against the .d.ts exports.
 - `mcpName` and `server.json` for the official MCP Registry.
 
 ## 0.1.1
