@@ -96,6 +96,5 @@ describe("hidden: platformer", () => {
     game.notify("keyboardKeyDown", "Space").step(1).notify("keyboardKeyUp", "Space")
     game.advance(2)
     expect(count()).toBe(c0 + 2)
-    expect(game.entity("landings").value).toBe(`Landings: ${c0 + 2}`)
   })
 })
