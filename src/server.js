@@ -331,7 +331,7 @@ function registerCodeTools(mcp, only) {
     {
       title: "Build a non-interactive create command",
       description:
-        "Return the exact `pnpm create @inglorious/app|game` command with EVERY prompt answered by a flag (each boolean is --x or --no-x), one line per flag, and a warning. Run it as written: omitting flags makes the CLI prompt and hang coding agents. Flags come from the create-app options doc and the create-app / create-game skills.",
+        "Return the exact `pnpm create @inglorious/app|game` command with every choice answered by a flag (each boolean is --x or --no-x), one line per flag, and a note. Run it as written to get exactly these choices. Flags come from the create-app options doc and the create-app / create-game skills.",
       inputSchema: z.object({
         kind: z.enum(["app", "game"]),
         name: z.string().describe("Project folder name, for example my-app"),

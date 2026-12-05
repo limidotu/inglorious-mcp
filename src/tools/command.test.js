@@ -13,7 +13,7 @@ describe("createCommandText", () => {
       .split("\n")
       .find((line) => line.startsWith("pnpm create"))
     expect(command).toMatch(/ --no-pwa --no-mobile --skills$/)
-    expect(text).toMatch(/WARNING/)
+    expect(text).toMatch(/Every choice is set explicitly/)
   })
 
   it("answers every prompt of an app", () => {

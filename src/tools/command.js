@@ -49,7 +49,7 @@ export function createCommandText(input) {
       : gameFlags(options, notes)
   const args = [name, ...flags.map(([flag]) => flag)]
   return [
-    "WARNING: omit any flag below and the CLI prompts. Agents cannot answer prompts, so the command hangs (with CI=1 it exits and writes nothing). Run it exactly as written.",
+    "Every choice is set explicitly. Leave a flag out and the CLI uses its default (current versions) or asks (older versions).",
     "",
     "command:",
     `pnpm create @inglorious/${options.kind} ${args.join(" ")}`,

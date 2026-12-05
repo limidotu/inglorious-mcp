@@ -11,7 +11,7 @@ The [agent skills](https://inglorious.dev/.well-known/agent-skills/) tell an age
 - **Search.** One call over every doc page, skill, package README and example, with snippets, paths and URLs.
 - **Working code.** `get-example` returns a whole example project in one call, so the agent copies patterns that run instead of guessing them.
 - **Exact APIs.** `get-api` returns the exports, type signatures and props of several imports at once, so the agent does not read package source file by file. A package with no `.d.ts` gets the signatures and JSDoc of its source, down to the methods of a class and the handlers of a type.
-- **Create commands.** `create-command` returns the full `pnpm create @inglorious/app|game` command with every prompt answered by a flag. A create CLI run without them prompts, and an agent cannot answer.
+- **Create commands.** `create-command` returns the full `pnpm create @inglorious/app|game` command with every choice set by a flag, so the project matches what was asked for instead of the CLI's defaults, and older CLI versions that still prompt don't stop to ask.
 - **Validation.** `validate-imports` catches invented packages, subpaths and named exports, and says what exists instead.
 
 ## Install
