@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `mcpName` and `server.json` for the official MCP Registry.
+
 ## 0.1.1
 
 - README: install steps for Codex, OpenCode, Hermes Agent and VS Code, next to Claude Code and Cursor.

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.limidotu/inglorious-mcp",
+  "description": "Inglorious Forge docs, examples, exact APIs and import checks for coding agents. Community tool.",
+  "repository": {
+    "url": "https://github.com/limidotu/inglorious-mcp",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "inglorious-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "named",
+          "name": "--slim",
+          "description": "Expose only search, get-example, get-api and validate-imports, with no resources or prompts.",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
