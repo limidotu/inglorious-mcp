@@ -1,2 +1,5 @@
 node_modules/
 dist/
+*.tgz
+# Built by `npm run build:corpus`, shipped in the npm tarball.
+/data

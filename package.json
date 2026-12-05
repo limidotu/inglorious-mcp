@@ -1,28 +1,69 @@
 {
-	"name": "inglorious-mcp",
-	"version": "1.0.0",
-	"private": true,
-	"type": "module",
-	"description": "MCP server for Inglorious Forge at https://inglorious.dev",
-	"engines": {
-		"node": ">=20"
-	},
-	"scripts": {
-		"start": "tsx src/index.ts",
-		"check": "tsc --noEmit",
-		"sync": "tsx scripts/sync.ts",
-		"smoke": "node scripts/smoke.mjs",
-		"selftest": "node --import tsx scripts/selftest.mjs"
-	},
-	"dependencies": {
-		"@modelcontextprotocol/client": "^2.4.0",
-		"@modelcontextprotocol/server": "2.4.0",
-		"minisearch": "^7.2.0",
-		"zod": "^4.2.0"
-	},
-	"devDependencies": {
-		"@types/node": "^24.0.0",
-		"tsx": "^4.19.2",
-		"typescript": "^5.9.3"
-	}
+  "name": "inglorious-mcp",
+  "version": "0.1.0",
+  "description": "A community MCP server for Inglorious Forge: search, working examples, exact APIs, create commands and import validation for coding agents.",
+  "author": "limidotu",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/limidotu/inglorious-mcp.git"
+  },
+  "homepage": "https://github.com/limidotu/inglorious-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/limidotu/inglorious-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "inglorious",
+    "inglorious-forge",
+    "ai",
+    "agents"
+  ],
+  "type": "module",
+  "bin": {
+    "inglorious-mcp": "./src/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "types",
+    "data",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build:corpus": "node scripts/build-corpus.js",
+    "prepack": "node scripts/build-corpus.js --if-missing",
+    "pretest": "node scripts/build-corpus.js --if-missing",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "minisearch": "^7.2.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@modelcontextprotocol/client": "2.4.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

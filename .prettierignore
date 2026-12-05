@@ -1,0 +1,5 @@
+data/
+docs/hackathon/
+package-lock.json
+.cursor/
+scripts/corpus/fixtures/
