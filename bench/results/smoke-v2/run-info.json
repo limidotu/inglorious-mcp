@@ -1,0 +1,70 @@
+{
+  "runId": "2026-12-06T03-26-05-415Z",
+  "reps": 1,
+  "taskIds": [
+    "T5",
+    "T6"
+  ],
+  "configs": [
+    "A",
+    "B"
+  ],
+  "model": "claude-sonnet-5-5",
+  "maxTurns": "80",
+  "harness": 2,
+  "allowed": "Read,Edit,Write,Glob,Grep,Skill,Bash(pnpm *),Bash(node *),Bash(npx *),Bash(ls *),Bash(cd *),Bash(cat *),Bash(mkdir *),Bash(tee *),Bash(printf *),Bash(echo *),Bash(sed *),Bash(cp *),Bash(mv *),Bash(touch *),Bash(rm *),Bash(grep *),Bash(head *),Bash(tail *),Bash(wc *),Bash(sort *),Bash(find *),Bash(diff *),Bash(python *),Bash(python3 *),mcp__inglorious__*",
+  "claude": "C:/Users/dlash/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/claude-code/2.1.335/b4d854cb6e07/claude.exe",
+  "mcp": {
+    "source": "local",
+    "commit": "94260fbe8a695dd3b8128255f74dca5faa5a2b27",
+    "dirty": false
+  },
+  "fixtures": {
+    "builtAt": "2026-12-05T21:35:53.503Z",
+    "inglorious_mcp": "0.1.1",
+    "create_app": "1.34.2",
+    "create_game": "1.6.3",
+    "app": {
+      "@inglorious/web": "6.34.0",
+      "@inglorious/store": "12.9.6",
+      "@reduxjs/toolkit": "2.16.0",
+      "@inglorious/charts": "12.2.8"
+    },
+    "game": {
+      "@inglorious/engine": "24.17.0",
+      "@inglorious/renderer-2d": "22.7.0",
+      "@inglorious/store": "12.9.6",
+      "@inglorious/utils": "5.13.0"
+    },
+    "skills": {
+      "app": "app/.claude/skills (copy of .agents/skills)",
+      "game": "game/.claude/skills (copy of .agents/skills)"
+    }
+  },
+  "order": [
+    {
+      "task": "T5",
+      "config": "A",
+      "rep": 0,
+      "position": 0
+    },
+    {
+      "task": "T5",
+      "config": "B",
+      "rep": 0,
+      "position": 1
+    },
+    {
+      "task": "T6",
+      "config": "A",
+      "rep": 0,
+      "position": 0
+    },
+    {
+      "task": "T6",
+      "config": "B",
+      "rep": 0,
+      "position": 1
+    }
+  ]
+}

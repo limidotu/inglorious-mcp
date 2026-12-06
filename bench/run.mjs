@@ -28,6 +28,8 @@ import {
 
 const MODEL = "claude-sonnet-5-5"
 const MAX_TURNS = "80"
+// 1: Bash limited to pnpm/node/npx/ls. 2: plus the common shell file and text commands (cd, cat, mkdir, tee, printf, echo, sed, cp, mv, touch, rm, grep, head, tail, wc, sort, find, diff, python). The allowlist is not a sandbox: node and python can touch any file.
+const HARNESS_VERSION = 2
 const TIMEOUT_MS = 15 * 60 * 1000
 const BUILTIN_TOOLS = "Read,Edit,Write,Glob,Grep,Bash,Skill"
 const ALLOWED = [
@@ -41,6 +43,26 @@ const ALLOWED = [
   "Bash(node *)",
   "Bash(npx *)",
   "Bash(ls *)",
+  "Bash(cd *)",
+  "Bash(cat *)",
+  "Bash(mkdir *)",
+  "Bash(tee *)",
+  "Bash(printf *)",
+  "Bash(echo *)",
+  "Bash(sed *)",
+  "Bash(cp *)",
+  "Bash(mv *)",
+  "Bash(touch *)",
+  "Bash(rm *)",
+  "Bash(grep *)",
+  "Bash(head *)",
+  "Bash(tail *)",
+  "Bash(wc *)",
+  "Bash(sort *)",
+  "Bash(find *)",
+  "Bash(diff *)",
+  "Bash(python *)",
+  "Bash(python3 *)",
   "mcp__inglorious__*",
 ].join(",")
 // Variables of the session that launched us, which the child must not inherit.
@@ -286,6 +308,8 @@ writeFileSync(
       configs,
       model: MODEL,
       maxTurns: MAX_TURNS,
+      harness: HARNESS_VERSION,
+      allowed: ALLOWED,
       claude,
       mcp: mcpSource,
       fixtures: JSON.parse(
