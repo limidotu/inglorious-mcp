@@ -392,8 +392,10 @@ const runs = rows.map((row) => {
   return run
 })
 
+const classOf = (task) =>
+  task >= "T6" ? "T6-T7" : task >= "T4" ? "T4-T5" : "T1-T3"
 const key = (r) => `${r.task} ${r.config}`
-const grp = (r) => `${r.task >= "T4" ? "T4-T5" : "T1-T3"} ${r.config}`
+const grp = (r) => `${classOf(r.task)} ${r.config}`
 const out = []
 const say = (s = "") => out.push(s)
 
@@ -456,7 +458,7 @@ say(
 
 // A: what is read to learn the APIs
 say("\n## Config A: discovery targets (calls over all runs of the task)\n")
-for (const task of ["T1", "T2", "T3", "T4", "T5"]) {
+for (const task of [...new Set(runs.map((r) => r.task))].sort()) {
   const count = new Map()
   const runsHere = runs.filter((r) => r.task === task && r.config === "A")
   for (const r of runsHere)
@@ -609,10 +611,7 @@ say(
       "output tok",
       "mcp calls",
     ],
-    groupRuns(
-      rows,
-      (r) => `${r.task >= "T4" ? "T4-T5" : "T1-T3"} ${r.config}`,
-    ).map(([k, rs]) => [
+    groupRuns(rows, (r) => `${classOf(r.task)} ${r.config}`).map(([k, rs]) => [
       k,
       rs.length,
       f1(mean(rs.map((r) => r.wall_ms / MS))),
@@ -666,22 +665,21 @@ const causes = [...FAIL_CAUSES.map(([n]) => n), "other"]
 say(
   table(
     ["group", "episodes", "fix edits", ...causes],
-    groupRuns(
-      episodes,
-      (e) => `${e.task >= "T4" ? "T4-T5" : "T1-T3"} ${e.config}`,
-    ).map(([k, es]) => [
-      k,
-      es.length,
-      es.reduce((a, e) => a + e.fixEdits, 0),
-      ...causes.map((c) => es.filter((e) => e.cause === c).length),
-    ]),
+    groupRuns(episodes, (e) => `${classOf(e.task)} ${e.config}`).map(
+      ([k, es]) => [
+        k,
+        es.length,
+        es.reduce((a, e) => a + e.fixEdits, 0),
+        ...causes.map((c) => es.filter((e) => e.cause === c).length),
+      ],
+    ),
   ),
 )
 const failedRuns = (cfg) =>
   runs.filter((r) => r.config === cfg && r.failures.length).length
 say(
   `
-runs with at least one failed verification: A ${failedRuns("A")}/25, B ${failedRuns("B")}/25`,
+runs with at least one failed verification: A ${failedRuns("A")}/${runs.filter((r) => r.config === "A").length}, B ${failedRuns("B")}/${runs.filter((r) => r.config === "B").length}`,
 )
 say(
   `blocked calls (permission_denied events), all runs: ${runs.reduce((a, r) => a + r.denied, 0)}`,
