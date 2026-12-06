@@ -10,9 +10,9 @@ The [agent skills](https://inglorious.dev/.well-known/agent-skills/) tell an age
 
 - **Search.** One call over every doc page, skill, package README and example, with snippets, paths and URLs.
 - **Working code.** `get-example` returns a whole example project in one call, so the agent copies patterns that run instead of guessing them.
-- **Exact APIs.** `get-api` returns the exports, type signatures and props of several imports at once, so the agent does not read package source file by file. A package with no `.d.ts` gets the signatures and JSDoc of its source, down to the methods of a class and the handlers of a type.
+- **Exact APIs, version-exact.** `get-api` reads the `@inglorious/*` packages installed in the project's `node_modules` (the server's working directory, or `projectDir`) and falls back to the corpus snapshot; each answer says which, with the version. It follows re-exports (`export * from`, `export { a as b } from`, across packages) to the real declaration, and returns the JSDoc, an implementation excerpt (about 25 lines) and up to two real usages and two doc paragraphs per symbol, so one call replaces reading `node_modules`. `detail: "brief"` returns the signatures only. A package with no `.d.ts` gets the signatures and JSDoc of its source, down to the methods of a class and the handlers of a type.
 - **Create commands.** `create-command` returns the full `pnpm create @inglorious/app|game` command with every choice set by a flag, so the project matches what was asked for instead of the CLI's defaults, and older CLI versions that still prompt don't stop to ask.
-- **Validation.** `validate-imports` catches invented packages, subpaths and named exports, and says what exists instead.
+- **Validation.** `validate-imports` catches invented packages, subpaths and named exports in pasted code or in files (`files: [...]`), against the installed exports where there are any, and says what exists instead.
 
 ## Install
 
@@ -113,22 +113,22 @@ Setting `INGLORIOUS_MCP_TOOLS=slim` does the same, and so does `createServer({ s
 
 The tools marked "slim" are the ones slim mode keeps.
 
-| Tool               | Slim | What it does                                                                                     |
-| ------------------ | ---- | ------------------------------------------------------------------------------------------------ |
-| `search`           | yes  | Searches skills, docs, READMEs and examples, optionally by scope or package.                     |
-| `get-example`      | yes  | Returns one example: README, file tree and sources.                                              |
-| `get-api`          | yes  | Returns the exact API of one or more `@inglorious/*` imports.                                    |
-| `validate-imports` | yes  | Checks the `@inglorious/*` imports of a piece of code.                                           |
-| `list-skills`      |      | Lists the published agent skills.                                                                |
-| `read-skill`       |      | Reads one skill. Start with `forge`, which routes to the others.                                 |
-| `list-docs`        |      | Lists the doc files of a site (`web`, `store`, `engine`, `ui`, ...), `examples` or `stackblitz`. |
-| `read-doc`         |      | Reads one doc by repo path, site path, inglorious.dev URL or GitHub URL.                         |
-| `list-examples`    |      | Lists the example projects and the packages each one uses.                                       |
-| `list-packages`    |      | Lists every package with its version, bin and export keys.                                       |
-| `read-package`     |      | Reads a package summary and its README.                                                          |
-| `read-file`        |      | Reads one repo file: from the corpus, or live from GitHub for source it does not hold.           |
-| `scaffold`         |      | Returns the StackBlitz starter for `app`, `app-ts`, `game` or `game-ts`.                         |
-| `create-command`   |      | Builds the non-interactive create command for an app or a game.                                  |
+| Tool               | Slim | What it does                                                                                                                     |
+| ------------------ | ---- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `search`           | yes  | Searches skills, docs, READMEs, examples and API symbols (names, methods, events, JSDoc); an `api` hit names the `get-api` call. |
+| `get-example`      | yes  | Returns one example: README, file tree and sources.                                                                              |
+| `get-api`          | yes  | Returns the installed version's declarations, JSDoc, an implementation excerpt and real usage for `@inglorious/*` imports.       |
+| `validate-imports` | yes  | Checks the `@inglorious/*` imports of pasted code or of files, against the installed exports.                                    |
+| `list-skills`      |      | Lists the published agent skills.                                                                                                |
+| `read-skill`       |      | Reads one skill. Start with `forge`, which routes to the others.                                                                 |
+| `list-docs`        |      | Lists the doc files of a site (`web`, `store`, `engine`, `ui`, ...), `examples` or `stackblitz`.                                 |
+| `read-doc`         |      | Reads one doc by repo path, site path, inglorious.dev URL or GitHub URL.                                                         |
+| `list-examples`    |      | Lists the example projects and the packages each one uses.                                                                       |
+| `list-packages`    |      | Lists every package with its version, bin and export keys.                                                                       |
+| `read-package`     |      | Reads a package summary and its README.                                                                                          |
+| `read-file`        |      | Reads one repo file: from the corpus, or live from GitHub for source it does not hold.                                           |
+| `scaffold`         |      | Returns the StackBlitz starter for `app`, `app-ts`, `game` or `game-ts`.                                                         |
+| `create-command`   |      | Builds the non-interactive create command for an app or a game.                                                                  |
 
 ### Resources
 
