@@ -1,6 +1,6 @@
 // A tiny lexical scanner: just enough JavaScript to read the export lists of a source file
 // without a parser. It knows strings, comments and brackets, and nothing else.
-import { FIRST, NEXT, NOT_FOUND, TOP_LEVEL } from "../../src/numbers.js"
+import { FIRST, NEXT, NOT_FOUND, TOP_LEVEL } from "../numbers.js"
 
 const COMMENT_MARK = 2
 const OPENERS = new Set(["{", "[", "("])

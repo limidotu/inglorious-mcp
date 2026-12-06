@@ -2,6 +2,7 @@ import { Client } from "@modelcontextprotocol/client"
 import { InMemoryTransport } from "@modelcontextprotocol/server"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 
+import { makeProject } from "./api/fixture-project.js"
 import { createServer } from "./index.js"
 
 const TOOLS = [
@@ -213,5 +214,45 @@ describe("the server, over an in-process transport", () => {
 
   it("explains the workflow in its instructions", () => {
     expect(client.getInstructions()).toMatch(/read-skill forge/)
+  })
+})
+
+describe("get-api and validate-imports arguments", () => {
+  it("takes detail and projectDir, and files", async () => {
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
+    await createServer().connect(serverSide)
+    const client = new Client({ name: "test", version: "0.0.0" })
+    await client.connect(clientSide)
+    const project = makeProject({
+      "src/app.js": 'import { greet, nope } from "@inglorious/alpha"\n',
+    })
+    try {
+      const brief = await client.callTool({
+        name: "get-api",
+        arguments: {
+          specs: ["@inglorious/alpha#greet"],
+          detail: "brief",
+          projectDir: project.dir,
+        },
+      })
+      expect(brief.isError).toBeFalsy()
+      expect(brief.content[0].text).toMatch(
+        /@inglorious\/alpha 1\.0\.0 \(installed\)/,
+      )
+      expect(brief.content[0].text).not.toMatch(/implementation \(/)
+      const checked = await client.callTool({
+        name: "validate-imports",
+        arguments: { files: ["src/app.js"], projectDir: project.dir },
+      })
+      expect(checked.content[0].text).toMatch(/❌ nope from @inglorious\/alpha/)
+      const neither = await client.callTool({
+        name: "validate-imports",
+        arguments: {},
+      })
+      expect(neither.content[0].text).toMatch(/pass `code`, or `files`/)
+    } finally {
+      project.cleanup()
+      await client.close()
+    }
   })
 })

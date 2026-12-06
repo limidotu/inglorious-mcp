@@ -1,9 +1,7 @@
 // What `import ... from "@inglorious/<package>/<subpath>"` can reach, read from a package's
 // `exports` map, its source and its type declarations.
-import { NONE } from "../../src/numbers.js"
-import { apiEntry } from "./api-text.js"
+import { NONE } from "../numbers.js"
 import {
-  candidates,
   isSourcePath,
   isTestPath,
   parseExports,
@@ -15,13 +13,12 @@ const DIST = "dist/"
 const ASSET = /\.(css|json|svg|png|woff2?|ttf|webp|jpe?g|gif|ico)$/
 
 /**
- * `{ api, exports, typeExports, assets, wildcards, unknown, unknownSubpaths, noRootEntry }`.
+ * `{ exports, typeExports, assets, wildcards, unknown, unknownSubpaths, noRootEntry }`.
  * `unknownSubpaths` are the entries whose export list could not be read in full.
  */
 export function packageExports(folder, manifest, repo) {
   const base = `packages/${folder}`
   const scan = {
-    api: {},
     exports: {},
     typeExports: {},
     assets: [],
@@ -64,7 +61,7 @@ function addTypesOnly(scan, { base, repo, subpath, target }) {
   if (!dts.ok) scan.unknownSubpaths.push(subpath)
 }
 
-function exportsMap({ exports, main, module }) {
+export function exportsMap({ exports, main, module }) {
   if (typeof exports === "string" || Array.isArray(exports))
     return { ".": exports }
   if (exports && typeof exports === "object") {
@@ -96,13 +93,11 @@ function addWildcard(
     const dts = typesPattern?.includes("*")
       ? `${base}/${typesPattern.replace(/^\.\//, "").replace("*", star)}`
       : null
-    const api = apiEntry(dts, path, repo)
     const declared = dts && repo.pathSet.has(dts) ? parseCached(dts) : null
     const names = new Set([...result.names, ...(declared?.names ?? [])])
     const types = [...result.types, ...(declared?.types ?? [])]
     for (const form of forms) {
       if (form === "." || scan.exports[form]) continue
-      if (api) scan.api[form] = api
       scan.exports[form] = [...names].sort()
       scan.typeExports[form] = [...new Set(types)]
         .filter((type) => !names.has(type))
@@ -127,14 +122,6 @@ function addEntry(scan, { base, repo, subpath, target, entry }) {
     (result) => result.ok || result.names.size || result.types.size,
   )
   const dts = firstFound(typeFiles, repo, () => true)
-  const jsFile = sources
-    .map((path) =>
-      candidates(path).find((c) => repo.pathSet.has(c) && isSourcePath(c)),
-    )
-    .find(Boolean)
-  const dtsFile = typeFiles.find((path) => repo.pathSet.has(path))
-  const api = apiEntry(dtsFile ?? null, jsFile ?? null, repo)
-  if (api) scan.api[subpath] = api
 
   const names = new Set([...(js?.names ?? []), ...(dts?.names ?? [])])
   const typeNames = new Set([...(js?.types ?? []), ...(dts?.types ?? [])])

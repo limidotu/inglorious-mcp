@@ -34,6 +34,7 @@
   "files": [
     "src",
     "!src/**/*.test.js",
+    "!src/**/fixture-*.js",
     "types",
     "data",
     "README.md",

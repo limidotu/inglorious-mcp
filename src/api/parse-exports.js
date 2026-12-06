@@ -1,5 +1,5 @@
 // Reads the names a module exports, from its source or its .d.ts, following relative re-exports.
-import { FIRST, NEXT, NONE, NOT_FOUND } from "../../src/numbers.js"
+import { FIRST, NEXT, NONE, NOT_FOUND } from "../numbers.js"
 import {
   matchClose,
   patternNames,

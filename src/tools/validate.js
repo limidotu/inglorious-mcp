@@ -1,3 +1,9 @@
+import { readFileSync } from "node:fs"
+import { isAbsolute, relative, resolve } from "node:path"
+
+import { completeExports } from "../api/complete.js"
+import { packageExports } from "../api/package-exports.js"
+import { installedRepo, Workspace } from "../api/sources.js"
 import { findPackage, loadCorpus } from "../corpus/load.js"
 import { FIRST, NEXT, NONE } from "../numbers.js"
 import { escapeRegExp, levenshtein, scoped } from "../text.js"
@@ -14,16 +20,31 @@ const SHOWN_MODULE_EXPORTS = 15
 const ENGINE_PREFERRED =
   /^\.\/(core\/engine|behaviors\/(game|fps)|collision\/detection|behaviors\/input\/controls)\.js$/
 
-export function validateImportsText(code, filename) {
+/**
+ * Checks the @inglorious imports of `code` and of the `options.files` (paths inside
+ * `options.projectDir`, default the working directory) against the package exports: those of the
+ * installed packages where there are any, else the corpus snapshot.
+ */
+export function validateImportsText(code, filename, options = {}) {
   const corpus = loadCorpus()
-  const refs = extract(code)
-  const head = `validate-imports${filename ? ` for ${filename}` : ""}`
-  if (refs.length === NONE)
-    return `${head}\nNo @inglorious imports or require calls found.`
+  const ws = new Workspace(corpus, options.projectDir)
+  const units = []
+  if (code !== undefined && code !== null) units.push({ code, filename })
+  for (const path of options.files ?? []) units.push(readUnit(ws, path))
+  if (units.length === NONE)
+    return "validate-imports: pass `code`, or `files` (paths relative to the project)."
   const tally = { ok: NONE, bad: NONE, warn: NONE }
-  const out = [head]
-  for (const ref of refs) out.push(...checkRef(corpus, ref, tally))
+  const context = { corpus, ws, installed: new Set() }
+  const out = []
+  for (const unit of units) out.push(...checkUnit(unit, context, tally))
+  const refs = tally.ok + tally.bad + tally.warn
+  if (refs === NONE) return out.join("\n")
   const fix = tally.bad ? " Fix the errors above." : ""
+  if (context.installed.size)
+    out.push(
+      "",
+      `Checked against installed: ${[...context.installed].join(", ")}.`,
+    )
   out.push(
     "",
     `Summary: ${tally.ok} ok, ${tally.bad} error(s), ${tally.warn} unverifiable.${fix} Call search (for example search "<name>" with package filter) to find the correct API.`,
@@ -31,10 +52,75 @@ export function validateImportsText(code, filename) {
   return out.join("\n")
 }
 
-function checkRef(corpus, ref, tally) {
+function checkUnit(unit, context, tally) {
+  const head = `validate-imports${unit.filename ? ` for ${unit.filename}` : ""}`
+  if (unit.error) {
+    tally.bad++
+    return [head, `❌ ${unit.error}`]
+  }
+  const refs = extract(unit.code)
+  if (refs.length === NONE)
+    return [head, "No @inglorious imports or require calls found."]
+  const out = [head]
+  for (const ref of refs) out.push(...checkRef(context, ref, tally))
+  return out
+}
+
+// A file of the project, read for validation; one outside the project is refused.
+function readUnit(ws, path) {
+  const full = resolve(ws.projectDir, path)
+  const inside = relative(ws.projectDir, full)
+  if (inside.startsWith("..") || isAbsolute(inside))
+    return {
+      filename: path,
+      error: `${path}: outside the project directory ${ws.projectDir}`,
+    }
+  try {
+    return { filename: path, code: readFileSync(full, "utf8") }
+  } catch (error) {
+    return {
+      filename: path,
+      error: `${path}: cannot read the file (${error.code ?? error.message})`,
+    }
+  }
+}
+
+// The package as the project has it: the installed one, read the way the corpus build reads a
+// checkout, else the corpus snapshot.
+function packageView({ corpus, ws, installed }, name) {
+  const snapshot = findPackage(corpus, name)
+  const source = ws.source(snapshot?.name ?? name)
+  if (source?.origin !== "installed") return snapshot
+  if (!source.view) {
+    const scan = packageExports(
+      source.folder,
+      source.manifest,
+      installedRepo(source),
+    )
+    completeExports(ws, source, scan)
+    const hasExports = Object.keys(scan.exports).length > NONE
+    const { manifest } = source
+    source.view = {
+      ...snapshot,
+      ...scan,
+      name: source.folder,
+      npm: source.npm,
+      version: source.version,
+      cli:
+        !hasExports &&
+        (Boolean(manifest.bin) ||
+          !(manifest.exports || manifest.main || manifest.module)),
+    }
+  }
+  installed.add(source.label)
+  return source.view
+}
+
+function checkRef(context, ref, tally) {
+  const { corpus } = context
   const { pkg: pkgName, sub } = splitSpec(ref.spec)
   const where = `line ${ref.line}`
-  const pkg = findPackage(corpus, pkgName)
+  const pkg = packageView(context, pkgName)
   const fail = (line) => {
     tally.bad++
     return [line]

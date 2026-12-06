@@ -24,6 +24,7 @@ import { validateImportsText } from "./tools/validate.js"
 
 const MIN_COUNT = 1
 const MAX_SPECS = 8
+const MAX_FILES = 40
 const MAX_HITS = 20
 const DEFAULT_HITS = 8
 const MIN_QUERY = 2
@@ -150,16 +151,16 @@ function registerForgeTools(mcp, only) {
     {
       title: "Search Forge docs, skills and examples",
       description:
-        "Search skill text, doc pages, package READMEs and examples. Uses an offline index (instant, with snippets, path and url). If an example matches, open it with get-example before any read-file.",
+        "Search skill text, doc pages, package READMEs, examples and the API (every exported name, type, method and event, with its JSDoc). Uses an offline index (instant). An [api] hit gives the exact get-api call; if an example matches, open it with get-example before any read-file.",
       inputSchema: z.object({
         query: z
           .string()
           .min(MIN_QUERY)
           .describe("Words or a symbol, such as createStore or withMotion"),
         scope: z
-          .enum(["all", "skills", "docs", "examples"])
+          .enum(["all", "skills", "docs", "examples", "api"])
           .optional()
-          .describe("all (default), skills, docs, or examples"),
+          .describe("all (default), skills, docs, examples, or api (symbols)"),
         limit: z
           .number()
           .int()
@@ -225,7 +226,7 @@ function registerCodeTools(mcp, only) {
     {
       title: "Get the API of @inglorious imports",
       description:
-        "Exact API of an @inglorious/* import (exports, type signatures, props, event payloads) in one call. Use this instead of read-file on package source or .d.ts files.",
+        "The API of @inglorious/* imports in one call, from the installed version in node_modules when there is one: declarations resolved through re-exports to the real source, JSDoc, an implementation excerpt and real usage. One call replaces reading node_modules or .d.ts files.",
       inputSchema: z.object({
         specs: z
           .array(z.string())
@@ -240,10 +241,23 @@ function registerCodeTools(mcp, only) {
           .describe(
             "Optional export or type names to focus on; returns only those declarations and the types they use",
           ),
+        detail: z
+          .enum(["brief", "full"])
+          .optional()
+          .describe(
+            "full (default): declaration, JSDoc, implementation excerpt, usage, docs. brief: signatures only",
+          ),
+        projectDir: z
+          .string()
+          .optional()
+          .describe(
+            "Project folder whose node_modules to read. Default: the server's working directory",
+          ),
       }),
       annotations: READ,
     },
-    async ({ specs, names }) => guard(() => getApiText(specs, names ?? [])),
+    async ({ specs, names, detail, projectDir }) =>
+      guard(() => getApiText(specs, names ?? [], { detail, projectDir })),
   )
 
   server.registerTool(
@@ -251,18 +265,31 @@ function registerCodeTools(mcp, only) {
     {
       title: "Validate @inglorious imports",
       description:
-        "Call once on the file you'll keep, not on every draft. Checks every import or require of @inglorious/<pkg>[/<subpath>] against the real package exports. Reports unknown packages, unknown subpaths (with the valid ones), and unknown named exports (with closest names and the subpath that exports them). Catches hallucinated APIs.",
+        "Call once on the files you'll keep, not on every draft. Checks every import or require of @inglorious/<pkg>[/<subpath>] against the real package exports (the installed version when there is one). Pass pasted code, or file paths. Reports unknown packages, unknown subpaths (with the valid ones), and unknown named exports (with closest names and the subpath that exports them). Catches hallucinated APIs.",
       inputSchema: z.object({
-        code: z.string().describe("Source code to check"),
+        code: z.string().optional().describe("Source code to check"),
         filename: z
           .string()
           .optional()
           .describe("Optional file name, only used in the report"),
+        files: z
+          .array(z.string())
+          .max(MAX_FILES)
+          .optional()
+          .describe(
+            "Paths of files to check, relative to the project directory",
+          ),
+        projectDir: z
+          .string()
+          .optional()
+          .describe(
+            "Project folder that the files and node_modules are read from. Default: the server's working directory",
+          ),
       }),
       annotations: READ,
     },
-    async ({ code, filename }) =>
-      guard(() => validateImportsText(code, filename)),
+    async ({ code, filename, files, projectDir }) =>
+      guard(() => validateImportsText(code, filename, { files, projectDir })),
   )
 
   server.registerTool(

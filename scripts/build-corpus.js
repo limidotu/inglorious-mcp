@@ -20,6 +20,10 @@ import process from "node:process"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 
+import { completeExports } from "../src/api/complete.js"
+import { packageExports } from "../src/api/package-exports.js"
+import { corpusSource, Workspace } from "../src/api/sources.js"
+import { usageIndex } from "../src/api/usage.js"
 import { BRANCH, REPO, SITE, STARTERS } from "../src/config.js"
 import { FIRST, NEXT, NONE } from "../src/numbers.js"
 import {
@@ -27,9 +31,10 @@ import {
   firstParagraph,
   splitFrontmatter,
 } from "./corpus/markdown.js"
-import { packageExports } from "./corpus/package-exports.js"
+import { readSources } from "./corpus/package-sources.js"
 import { downloadRelease, resolveRelease } from "./corpus/release.js"
 import { openRepo } from "./corpus/repo.js"
+import { symbolIndex } from "./corpus/symbol-index.js"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const OUTPUT = join(HERE, "../data/corpus.json")
@@ -40,6 +45,7 @@ const EXAMPLE_SKIP =
 const STARTER_TEXT =
   /\.(md|mdx|m?[jt]sx?|ijs|its|vue|json|html|css|txt|toml|ya?ml)$|(^|\/)(README|LICENSE|\.gitignore)$/
 const STARTER_SKIP = /^(\.agents|\.claude|\.bolt)\/|\/node_modules\//
+const USAGE_SOURCE = /.(m?[jt]sx?|ijs|its|vue)$/
 const MAX_EXAMPLE_FILE_CHARS = 20_000
 const MAX_EXAMPLE_CHARS = 60_000
 const SHORT_SHA = 7
@@ -122,6 +128,8 @@ export function buildCorpus(repo, release) {
     ...readmeDocs(repo, packages),
     ...exampleDocs(examples),
   ].sort((a, b) => a.id.localeCompare(b.id))
+  const sources = readSources(repo, packages)
+  completePackages(packages, sources)
   return {
     builtAt: new Date().toISOString(),
     commit: release.sha,
@@ -136,6 +144,9 @@ export function buildCorpus(repo, release) {
     docs,
     examples,
     packages,
+    sources,
+    symbols: symbolIndex({ packages, sources }),
+    usage: readUsage(examples, docs),
     skills: skills.map(({ name, description, files }) => ({
       name,
       description,
@@ -150,6 +161,34 @@ export function buildCorpus(repo, release) {
       Object.keys(STARTERS).map((id) => [id, readStarter(repo, id)]),
     ),
   }
+}
+
+// Entries that re-export from another package get their export lists from the module graph.
+function completePackages(packages, sources) {
+  const corpus = { packages, sources }
+  const ws = new Workspace(corpus, undefined, { installed: false })
+  for (const pkg of packages) {
+    const source = corpusSource(corpus, pkg.name.toLowerCase())
+    if (source) completeExports(ws, source, pkg)
+  }
+}
+
+// Real uses of the @inglorious imports that the examples and the docs make.
+function readUsage(examples, docs) {
+  const files = [
+    ...examples.flatMap((example) =>
+      example.files
+        .filter((file) => USAGE_SOURCE.test(file.path))
+        .map((file) => ({
+          path: `${example.path}/${file.path}`,
+          text: file.content,
+        })),
+    ),
+    ...docs
+      .filter((doc) => ["doc", "readme", "skill"].includes(doc.kind))
+      .map((doc) => ({ path: doc.path, text: doc.content })),
+  ]
+  return usageIndex(files, (from) => from.startsWith("@inglorious/"))
 }
 
 function blobUrl(path) {

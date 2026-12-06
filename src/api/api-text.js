@@ -1,14 +1,11 @@
-// The text get-api serves for one entry point: its .d.ts with local imports inlined, or, when
-// there is none, the exported signatures and JSDoc from its source. A class, and the plain object
-// of handlers an Inglorious type is, also list their methods.
-import { FIRST, NEXT, NONE, NOT_FOUND } from "../../src/numbers.js"
-import { escapeRegExp } from "../../src/text.js"
+// The exported signatures and JSDoc of a source file, for entries with no .d.ts. A class, and the
+// plain object of handlers an Inglorious type is, also list their methods.
+import { FIRST, NEXT, NONE, NOT_FOUND } from "../numbers.js"
+import { escapeRegExp } from "../text.js"
 import { candidates, isSourcePath, joinPath } from "./parse-exports.js"
 import { blankComments, directMatches, matchClose } from "./scan.js"
 
-const MAX_DTS_CHARS = 30_000
 const MAX_SIGNATURE_CHARS = 6000
-const MAX_INLINE_DEPTH = 3
 const MAX_SOURCE_DEPTH = 2
 const MAX_DOC_CHARS = 700
 const MAX_MEMBER_DOC_CHARS = 200
@@ -27,52 +24,12 @@ const SPREAD = /(?<![\w$.])\.\.\.(?<name>[\w$]+)/g
 const RETURNED_OBJECT = /\breturn\s*(?=\{)/g
 const EXPORTED_FUNCTION =
   /^export\s+(?:async\s+)?(?:function\*?\s+(?<declared>[\w$]+)|const\s+(?<arrow>[\w$]+)\s*=\s*(?:async\s*)?(?=\())\s*\(/gm
-const RELATIVE_IMPORT =
-  /^[ \t]*(?:import|export)\s+(?:type\s+)?(?:[\w$*{}\s,]*?\s+from\s+)?["'](?<from>\.{1,2}\/[^"']+)["'];?[ \t]*$/gm
 
-/** `{ dts }` or `{ js }`, or null when the entry has neither declarations nor signatures. */
-export function apiEntry(dtsFile, jsFile, repo) {
-  const entry = {}
-  if (dtsFile) {
-    const dts = inlineDts(dtsFile, repo, NONE, new Set())
-    if (dts) entry.dts = dts.slice(FIRST, MAX_DTS_CHARS)
-  }
-  if (!entry.dts && jsFile) {
-    const signatures = jsSignatures(jsFile, repo, NONE, new Set())
-    if (signatures.length)
-      entry.js = signatures.join("\n\n").slice(FIRST, MAX_SIGNATURE_CHARS)
-  }
-  return entry.dts || entry.js ? entry : null
-}
-
-// Inlines local ./x .d.ts imports and re-exports (a few levels deep, each file once).
-function inlineDts(file, repo, depth, seen) {
-  const real = candidates(file).find(
-    (path) => repo.pathSet.has(path) && /\.d\.ts$/.test(path),
-  )
-  if (!real || seen.has(real)) return null
-  seen.add(real)
-  const text = repo
-    .read(real)
-    .replace(/^\/\/# sourceMappingURL=.*$/gm, "")
-    .trim()
-  const targets = []
-  const body = text.replace(RELATIVE_IMPORT, (_line, from) => {
-    targets.push(from)
-    return ""
-  })
-  const extra = []
-  if (depth < MAX_INLINE_DEPTH) {
-    for (const from of targets) {
-      const inner = inlineDts(joinPath(real, from), repo, depth + NEXT, seen)
-      if (!inner) continue
-      const label = joinPath(real, from).replace(/^packages\/[^/]+\//, "")
-      extra.push(`// ---- ${label}\n${inner}`)
-    }
-  }
-  return [body.replace(/\n{3,}/g, "\n\n").trim(), ...extra]
-    .filter(Boolean)
+/** The exported signatures (with JSDoc) of a source file and of what it re-exports, as text. */
+export function signatureText(jsFile, repo) {
+  return jsSignatures(jsFile, repo, NONE, new Set())
     .join("\n\n")
+    .slice(FIRST, MAX_SIGNATURE_CHARS)
 }
 
 // Exported function, const and class signatures with their JSDoc; follows relative re-exports.
