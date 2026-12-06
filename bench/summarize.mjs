@@ -81,11 +81,14 @@ const overall = METRICS.map(() => [])
 const byClass = {
   "skills-covered (T1-T3)": METRICS.map(() => []),
   "beyond the skills (T4-T5)": METRICS.map(() => []),
+  "held out (T6-T7)": METRICS.map(() => []),
 }
 const classOf = (task) =>
   ["T1", "T2", "T3"].includes(task)
     ? "skills-covered (T1-T3)"
-    : "beyond the skills (T4-T5)"
+    : ["T6", "T7"].includes(task)
+      ? "held out (T6-T7)"
+      : "beyond the skills (T4-T5)"
 for (const task of tasks) {
   const a = group(task, "A")
   const b = group(task, "B")

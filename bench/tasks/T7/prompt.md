@@ -1,0 +1,8 @@
+Add a small animation scene to this project, as its own config in `src/animated.ts` (a default export of the same kind as `src/game.ts`). Leave `src/game.ts` and the existing types alone, apart from adding your new type declarations. Requirements:
+
+- A game entity with the id `game` (type `Game`, size 800 x 600, as in `src/game.ts`).
+- A blinking light: entity id `beacon`, type `Beacon` (default export of `src/types/beacon.ts`), a circle of radius 12 at `v(100, 500, 0)`, with a numeric `flashes` field starting at 0 and a boolean `isLit` starting false. Its logic runs 5 times a second, at its own pace and not once per frame: each of those runs adds 1 to `flashes` and flips `isLit`.
+- A walker: entity id `walker`, type `Walker` (default export of `src/types/walker.ts`), a 32 x 48 rectangle that starts at `v(100, 100, 0)` and walks right at 60 units per second until its x reaches 400, where it stops. It has a `sprite` in the engine's usual sprite shape, with two animations: `walk` (tile frames 0, 1, 2, 3) and `idle` (tile frame 4), changing frame every 0.1 seconds. It plays `walk` while it is walking and `idle` once it has stopped; the animation being played is in `sprite.state` and the current frame position in `sprite.value`.
+- A stride counter: entity id `strides`, type `Strides` (default export of `src/types/strides.ts`), with a numeric `count` field starting at 0. It goes up by one each time the walker's `walk` animation completes a cycle, and never for `idle`.
+- Declare the entity and handler types in `types/` (new files, exported from `types/index.d.ts`) so that `pnpm typecheck` passes, and `pnpm build` passes too.
+- Add a test in `test/` for the beacon, the walker and the counter, and make sure `pnpm test` passes.

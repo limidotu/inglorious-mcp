@@ -42,6 +42,9 @@ export const TASKS = {
   T3: { fixture: "app", typecheck: ["exec", "tsc", "-p", "tsconfig.app.json"] },
   T4: { fixture: "app", typecheck: ["exec", "tsc", "-p", "tsconfig.app.json"] },
   T5: { fixture: "game", typecheck: ["typecheck"] },
+  // Held-out (written before the MCP improvements, never run beforehand).
+  T6: { fixture: "app", typecheck: ["exec", "tsc", "-p", "tsconfig.app.json"] },
+  T7: { fixture: "game", typecheck: ["typecheck"] },
 }
 
 const HIDDEN_SPEC = {

@@ -21,6 +21,15 @@ The prompts never mention MCP, skills or docs. Each states the file, type and en
 | T2  | game (`create-game`, ts)    | A `Ship` moved by the arrow keys at 200 units/s, clamped to an 800x600 area, plus a `Tally` score counter, in a new `src/arcade.ts` config. |
 | T3  | app + `@reduxjs/toolkit`    | Port a provided Redux Toolkit counter + todos slice (`src/legacy/slice.ts`) to Forge store types with identical behavior.                   |
 
+T4 and T5 go beyond the skills (T4: a live `@inglorious/charts` chart with the realtime decorator, T5: a platformer with the engine's `jumpable` and `modernVelocity`).
+
+**T6 and T7 are held out.** They were written on 2026-12-05, before any of the MCP improvements that followed the full run, and have never been run (not through `claude`, not as a pilot, and no MCP output was looked at while writing them). They exist as an unbiased test of those improvements, so do not tune the MCP to them and do not edit them after seeing a result. `setup.mjs` adds `@inglorious/ui` to the app fixture for T6.
+
+| id  | fixture                                | task                                                                                                                                                                                                                                                  |
+| --- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T6  | app + `@inglorious/ui` (9.22.2)        | A stock table: a `StockGrid` on the ui data grid (paging, sorting, a category filter, restock as unsaved cell edits), a ui `Combobox` that drives its filter through the combobox's change event, and the ui stylesheets. No skill covers `@inglorious/ui`. |
+| T7  | game                                   | An animation scene: a `Beacon` updating 5 times a second with `atFps`, a `Walker` animated with `Sprite.play` (a ticker), and a `Strides` counter driven by the `spriteAnimationEnd` event. These APIs appear in the engine's `.d.ts` files only. |
+
 ### Hidden checks
 
 Run after the agent finishes; the agent never sees them (the spec is copied into the run directory only afterwards, then deleted):

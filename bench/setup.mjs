@@ -105,6 +105,8 @@ if (!existsSync(app)) {
   must("add RTK", pnpm(["add", "@reduxjs/toolkit"], app))
   // T4 draws charts, so the app has the charts package for both configs.
   must("add charts", pnpm(["add", "@inglorious/charts"], app))
+  // T6 (held out) builds a table and a picker from the ui package.
+  must("add ui", pnpm(["add", "@inglorious/ui"], app))
   materializeSkills(app)
 }
 if (!existsSync(game)) {
@@ -151,6 +153,7 @@ const manifest = {
       "@inglorious/store",
       "@reduxjs/toolkit",
       "@inglorious/charts",
+      "@inglorious/ui",
     ].map((n) => [n, installed(app, n)]),
   ),
   game: Object.fromEntries(
